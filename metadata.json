@@ -1,0 +1,6 @@
+{
+  "name": "Mawar Seratus Bahasa — Ucapan Ulang Tahun 3D",
+  "description": "Aplikasi web 3D interaktif ucapan selamat ulang tahun berbentuk bunga mawar merah yang tersusun dari ribuan partikel tipografi dalam 105 bahasa dunia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

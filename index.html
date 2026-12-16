@@ -1,0 +1,2138 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Mawar Seratus Bahasa — Ucapan Ulang Tahun 3D</title>
+    <meta
+      name="description"
+      content="Aplikasi web 3D interaktif ucapan selamat ulang tahun berbentuk bunga mawar merah yang tersusun dari ribuan partikel tipografi dalam 105 bahasa dunia."
+    />
+    <meta property="og:title" content="Mawar Seratus Bahasa — Ucapan Ulang Tahun 3D" />
+    <meta
+      property="og:description"
+      content="Sekuntum mawar merah 3D interaktif tersusun dari ribuan ucapan Selamat Ulang Tahun dalam 105 bahasa dunia."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Cormorant Garamond (Display Serif) & Plus Jakarta Sans (Body UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-obsidian: #070205;
+        --bg-velvet: #17040b;
+        --surface-glass: rgba(20, 6, 12, 0.78);
+        --surface-modal: rgba(18, 5, 11, 0.88);
+        --border-rose: rgba(255, 184, 202, 0.16);
+        --border-rose-strong: rgba(255, 140, 170, 0.34);
+        --text-primary: #fdf4f6;
+        --text-secondary: #d8b8c2;
+        --text-muted: #9e7683;
+        --accent-crimson: #e11d48;
+        --accent-rose: #fb7185;
+        --accent-blush: #fecdd3;
+        --font-display: "Cormorant Garamond", Georgia, serif;
+        --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg-obsidian);
+        background-image: radial-gradient(circle at 50% 42%, var(--bg-velvet) 0%, var(--bg-obsidian) 66%, #030103 100%);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      #canvas-container {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        touch-action: none;
+      }
+
+      #canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: none;
+      }
+
+      /* Loading Overlay */
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: radial-gradient(circle at 50% 45%, #19050c 0%, #070205 70%);
+        transition: opacity 0.7s var(--ease-out-expo), visibility 0.7s;
+      }
+
+      #loading-screen.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loading-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--text-primary);
+      }
+
+      .loading-sub {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        letter-spacing: 0.01em;
+      }
+
+      /* WebGL Fallback */
+      #webgl-fallback {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(circle at 50% 45%, #1d060f 0%, #070205 75%);
+        text-align: center;
+      }
+
+      #webgl-fallback.is-visible {
+        display: flex;
+      }
+
+      .fallback-card {
+        max-width: 440px;
+        padding: 32px 28px;
+        border-radius: 18px;
+        background: var(--surface-modal);
+        border: 1px solid var(--border-rose);
+      }
+
+      .fallback-card h2 {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        margin-bottom: 10px;
+      }
+
+      .fallback-card p {
+        font-size: 0.925rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      /* Top-Left Minimal Editorial Header */
+      .hud-header {
+        position: fixed;
+        top: max(18px, env(safe-area-inset-top));
+        left: max(20px, env(safe-area-inset-left));
+        z-index: 10;
+        pointer-events: none;
+        max-width: min(400px, calc(100vw - 40px));
+      }
+
+      .hud-kicker {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--accent-rose);
+        letter-spacing: 0.03em;
+        margin-bottom: 3px;
+      }
+
+      .hud-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .hud-meta {
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Floating Hover Tooltip */
+      #hover-tooltip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 25;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-9999px, -9999px, 0);
+        transition: opacity 0.16s var(--ease-out-expo);
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: rgba(16, 4, 10, 0.92);
+        border: 1px solid var(--border-rose-strong);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+        white-space: nowrap;
+        max-width: min(86vw, 340px);
+      }
+
+      #hover-tooltip.is-visible {
+        opacity: 1;
+      }
+
+      .tooltip-lang {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--accent-rose);
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .tooltip-phrase {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Bottom-Center Compact Control Dock */
+      .hud-dock-wrapper {
+        position: fixed;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 15;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        max-width: min(680px, calc(100vw - 24px));
+        transition: transform 0.35s var(--ease-out-expo);
+      }
+
+      .hud-dock-wrapper.is-collapsed {
+        transform: translateX(-50%) translateY(calc(100% - 34px));
+      }
+
+      .hud-hint {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-align: center;
+        letter-spacing: 0.01em;
+        opacity: 0.85;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+
+      .hud-dock-wrapper.is-collapsed .hud-hint {
+        opacity: 0;
+      }
+
+      .dock-collapse-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-rose);
+        background: var(--surface-glass);
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.74rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .dock-collapse-btn:hover {
+        color: var(--text-primary);
+        border-color: var(--border-rose-strong);
+      }
+
+      .dock-collapse-btn:focus-visible {
+        outline: 2px solid var(--accent-rose);
+        outline-offset: 2px;
+      }
+
+      .hud-dock {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 16px;
+        background: var(--surface-glass);
+        border: 1px solid var(--border-rose);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      }
+
+      .use-backdrop .hud-dock,
+      .use-backdrop .dock-collapse-btn,
+      .use-backdrop #hover-tooltip {
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .dock-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 8px 15px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--ease-out-expo), color 0.18s ease;
+      }
+
+      .dock-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .dock-btn:hover {
+        background: rgba(225, 29, 72, 0.16);
+        border-color: rgba(251, 113, 133, 0.28);
+      }
+
+      .dock-btn:active {
+        transform: scale(0.97);
+      }
+
+      .dock-btn:focus-visible {
+        outline: 2px solid var(--accent-rose);
+        outline-offset: 2px;
+      }
+
+      .dock-btn[aria-pressed="true"] {
+        background: rgba(225, 29, 72, 0.24);
+        border-color: rgba(251, 113, 133, 0.44);
+        color: var(--accent-blush);
+      }
+
+      /* Personal Birthday Letter Modal */
+      #letter-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(5, 1, 4, 0.72);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.28s var(--ease-out-expo), visibility 0.28s;
+      }
+
+      .use-backdrop #letter-modal {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      #letter-modal.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .letter-card {
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        max-height: min(84vh, 660px);
+        overflow-y: auto;
+        padding: 34px 32px 28px;
+        border-radius: 22px;
+        background: linear-gradient(155deg, rgba(38, 10, 21, 0.94) 0%, rgba(16, 4, 10, 0.96) 100%);
+        border: 1px solid rgba(255, 182, 200, 0.22);
+        box-shadow:
+          0 28px 70px rgba(0, 0, 0, 0.75),
+          inset 0 1px 0 rgba(255, 228, 235, 0.12);
+        transform: translateY(18px) scale(0.96);
+        transition: transform 0.34s var(--ease-out-expo);
+        user-select: text;
+      }
+
+      #letter-modal.is-open .letter-card {
+        transform: translateY(0) scale(1);
+      }
+
+      .letter-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 184, 202, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      }
+
+      .letter-close:hover {
+        background: rgba(225, 29, 72, 0.22);
+        border-color: rgba(251, 113, 133, 0.36);
+        color: var(--text-primary);
+      }
+
+      .letter-close:focus-visible {
+        outline: 2px solid var(--accent-rose);
+        outline-offset: 2px;
+      }
+
+      .letter-emblem {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        color: var(--accent-rose);
+      }
+
+      .letter-lang-meta {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        letter-spacing: 0.02em;
+      }
+
+      .letter-phrase {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 4vw, 2.35rem);
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--accent-blush);
+        margin-bottom: 16px;
+        text-wrap: balance;
+      }
+
+      .letter-divider {
+        height: 1px;
+        width: 100%;
+        background: linear-gradient(90deg, rgba(251, 113, 133, 0.42), rgba(251, 113, 133, 0.06));
+        margin-bottom: 20px;
+      }
+
+      .letter-title {
+        font-family: var(--font-display);
+        font-size: 1.32rem;
+        font-weight: 600;
+        font-style: italic;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+      }
+
+      .letter-greeting {
+        font-size: 0.96rem;
+        font-weight: 500;
+        color: var(--accent-blush);
+        margin-bottom: 12px;
+      }
+
+      .letter-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 0.95rem;
+        line-height: 1.72;
+        color: #edd7de;
+      }
+
+      .letter-translation {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 184, 202, 0.12);
+        font-size: 0.88rem;
+        line-height: 1.65;
+        color: var(--text-secondary);
+      }
+
+      .letter-translation strong {
+        color: var(--accent-blush);
+        font-weight: 500;
+      }
+
+      .letter-closing {
+        margin-top: 20px;
+        font-family: var(--font-display);
+        font-size: 1.18rem;
+        font-style: italic;
+        color: var(--accent-rose);
+      }
+
+      .letter-actions {
+        margin-top: 24px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .letter-action-btn {
+        min-height: 42px;
+        padding: 10px 22px;
+        border-radius: 10px;
+        border: 1px solid rgba(251, 113, 133, 0.4);
+        background: rgba(225, 29, 72, 0.22);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 0.86rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--ease-out-expo);
+      }
+
+      .letter-action-btn:hover {
+        background: rgba(225, 29, 72, 0.36);
+        border-color: rgba(254, 205, 211, 0.55);
+      }
+
+      .letter-action-btn:focus-visible {
+        outline: 2px solid var(--accent-rose);
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 640px) {
+        .hud-header {
+          top: max(14px, env(safe-area-inset-top));
+          left: max(16px, env(safe-area-inset-left));
+        }
+
+        .hud-dock {
+          gap: 6px;
+          padding: 6px;
+          border-radius: 14px;
+        }
+
+        .dock-btn {
+          min-height: 44px;
+          padding: 8px 11px;
+          font-size: 0.78rem;
+          gap: 5px;
+        }
+
+        .hud-hint {
+          font-size: 0.7rem;
+          max-width: 92vw;
+        }
+
+        .letter-card {
+          padding: 26px 22px 22px;
+          border-radius: 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 3D Viewport Container -->
+    <div id="canvas-container" aria-label="Bunga mawar 3D interaktif ucapan selamat ulang tahun"></div>
+
+    <!-- Top-Left Minimal Editorial Header -->
+    <header class="hud-header">
+      <p class="hud-kicker">Untukmu, di Hari Spesialmu</p>
+      <h1 class="hud-title">Mawar Seratus Bahasa</h1>
+      <div class="hud-meta">
+        <span>105 Bahasa Dunia</span>
+        <span aria-hidden="true">·</span>
+        <span>Putar &amp; Klik Kelopak</span>
+      </div>
+    </header>
+
+    <!-- Floating Hover Tooltip -->
+    <div id="hover-tooltip" role="status" aria-live="polite">
+      <span class="tooltip-lang" id="tooltip-lang"></span>
+      <span class="tooltip-phrase" id="tooltip-phrase"></span>
+    </div>
+
+    <!-- Bottom-Center Minimal Control Dock -->
+    <div class="hud-dock-wrapper" id="hud-dock-wrapper">
+      <button
+        type="button"
+        class="dock-collapse-btn"
+        id="btn-toggle-dock"
+        aria-expanded="true"
+        aria-controls="hud-dock"
+      >
+        <span id="dock-collapse-label">Sembunyikan Kontrol</span>
+      </button>
+
+      <p class="hud-hint">
+        Geser untuk memutar · Scroll/cubit untuk zoom · Klik bahasa untuk membuka surat
+      </p>
+
+      <nav class="hud-dock" id="hud-dock" aria-label="Kontrol Mawar 3D">
+        <button type="button" class="dock-btn" id="btn-replay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Replay Mekar</span>
+        </button>
+
+        <button type="button" class="dock-btn" id="btn-reset-cam">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M3 12h3M18 12h3M12 3v3M12 18v3" />
+          </svg>
+          <span>Reset Kamera</span>
+        </button>
+
+        <button type="button" class="dock-btn" id="btn-autorotate" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+          <span id="autorotate-label">Auto-Putar</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Personal Birthday Letter Popup Modal -->
+    <div id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-phrase">
+      <article class="letter-card">
+        <button type="button" class="letter-close" id="btn-close-modal" aria-label="Tutup surat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="letter-emblem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22v-8" />
+            <path d="M12 14c-3.2 0-5.5-2.2-5.5-5.2 0-2.1 1.3-4.1 3.3-5.1.8 1.5 1.8 2.3 2.2 2.3.4 0 1.4-.8 2.2-2.3 2 1 3.3 3 3.3 5.1 0 3-2.3 5.2-5.5 5.2Z" />
+            <path d="M12 18c2.2 0 4-1.3 4.5-3" />
+          </svg>
+          <span class="letter-lang-meta" id="letter-lang-meta"></span>
+        </div>
+
+        <h2 class="letter-phrase" id="letter-phrase"></h2>
+        <div class="letter-divider" aria-hidden="true"></div>
+
+        <p class="letter-title" id="letter-title"></p>
+        <p class="letter-greeting" id="letter-greeting"></p>
+        <div class="letter-body" id="letter-body"></div>
+        <div class="letter-translation" id="letter-translation" hidden></div>
+        <p class="letter-closing" id="letter-closing"></p>
+
+        <div class="letter-actions">
+          <button type="button" class="letter-action-btn" id="btn-modal-done">
+            Kembali ke Mawar
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen">
+      <p class="loading-title">Merangkai Kelopak Mawar...</p>
+      <p class="loading-sub">Menyiapkan ucapan ulang tahun dari 105 bahasa dunia</p>
+    </div>
+
+    <!-- WebGL Unavailable Fallback -->
+    <div id="webgl-fallback" role="alert">
+      <div class="fallback-card">
+        <h2>Selamat Ulang Tahun</h2>
+        <p>
+          Peramban atau perangkat ini belum mengaktifkan akselerasi WebGL untuk menampilkan taman mawar 3D.
+          Silakan buka kembali menggunakan peramban modern dengan dukungan WebGL aktif.
+        </p>
+      </div>
+    </div>
+
+    <script type="module">
+      /* ============================================================================
+       * 1. KONFIGURASI SURAT PRIBADI (MUDAH DIEDIT SENDIRI)
+       * ----------------------------------------------------------------------------
+       * Ubah isi surat di bawah ini sesuai kata-kata pribadi Anda.
+       * Kunci objek ('id', 'en', 'ja', 'ko', 'fr', 'jv', 'su', dll.) cocok dengan
+       * kode bahasa di daftar LANGUAGES. Anda juga dapat menambahkan kode bahasa
+       * lain dari daftar LANGUAGES ke dalam CUSTOM_LETTERS.
+       * ============================================================================ */
+      const CUSTOM_LETTERS = {
+        id: {
+          title: "Untuk Sosok yang Paling Berarti",
+          greeting: "Selamat ulang tahun, jiwaku yang paling hangat.",
+          paragraphs: [
+            "Di antara ribuan kata yang merangkai kelopak mawar ini, ada satu doa sederhana yang selalu ingin kusampaikan: semoga langkahmu ke depan selalu dipenuhi cahaya yang lembut, tawa yang tulus, dan ketenangan di setiap malam.",
+            "Terima kasih sudah hadir, bertahan sejauh ini, dan membuat hari-hari biasa terasa seperti sesuatu yang layak dirayakan. Semoga tahun barumu ini membawa lebih banyak hal baik daripada yang pernah kamu bayangkan."
+          ],
+          closing: "Dengan sepenuh kasih, di hari bahagiamu."
+        },
+        en: {
+          title: "A Little Note Across Miles",
+          greeting: "Happy Birthday to someone truly unforgettable.",
+          paragraphs: [
+            "If I could gather every kind wish from every corner of the world, they would still fall short of how much joy you deserve today. Thank you for bringing warmth, grace, and quiet magic into every room you walk into.",
+            "May this new chapter greet you with gentle mornings, brave adventures, and dreams that bloom just like this rose."
+          ],
+          closing: "Always rooting for your happiness."
+        },
+        ja: {
+          title: "さくら色のように優しい願いを",
+          greeting: "お誕生日おめでとうございます。",
+          paragraphs: [
+            "今日という特別な日が、あなたの心にやわらかな光と笑顔を運んでくれますように。これまで歩んできた日々のすべてが、これからの美しい未来へとつながっています。",
+            "新しい一年が、健康と幸せ、そしてかけがえのない思い出であふれますように。"
+          ],
+          translation: "Terjemahan: Selamat ulang tahun. Semoga hari istimewa ini membawa cahaya lembut dan senyum hangat ke hatimu, dan semoga tahun barumu dipenuhi kesehatan, kebahagiaan, serta kenangan indah yang tak tergantikan.",
+          closing: "心からの祝福を込めて。"
+        },
+        ko: {
+          title: "빛나는 너의 오늘을 위해",
+          greeting: "생일 진심으로 축하해요!",
+          paragraphs: [
+            "세상의 수많은 언어 중 어떤 말을 골라도, 오늘 너에게 전하고 싶은 고마움과 축하의 마음을 다 담기는 어려울 거예요. 늘 따뜻한 빛이 되어주어서 정말 고마워요.",
+            "앞으로 펼쳐질 모든 계절이 장미처럼 아름답고 포근한 행복으로 가득하길 바라요."
+          ],
+          translation: "Terjemahan: Selamat ulang tahun yang tulus! Bahasa apa pun di dunia takkan cukup menampung rasa terima kasih dan doa terbaikku hari ini. Semoga setiap musim di depanmu indah dan hangat seperti mawar ini.",
+          closing: "언제나 진심을 담아."
+        },
+        fr: {
+          title: "Une Rose Éternelle pour Toi",
+          greeting: "Joyeux Anniversaire, mon cœur.",
+          paragraphs: [
+            "Chaque pétale de cette rose porte un vœu silencieux pour ton bonheur. Que ta vie reste douce comme un matin de printemps et lumineuse comme les étoiles qui veillent sur tes rêves.",
+            "Profite pleinement de cette journée qui n’appartient qu’à toi."
+          ],
+          translation: "Terjemahan: Selamat ulang tahun, hatiku. Setiap kelopak mawar ini menyimpan doa sunyi untuk kebahagiaanmu. Semoga hidupmu selalu selembut pagi musim semi dan secerah bintang yang menjaga mimpimu.",
+          closing: "Avec toute mon affection."
+        },
+        jv: {
+          title: "Pitedah Tresna lan Donga",
+          greeting: "Sugeng tanggap warsa, mugi tansah pinaringan berkah.",
+          paragraphs: [
+            "Mugi ing yuswa ingkang enggal punika, Gusti tansah maringi kasarasan, katentremaning manah, saha rezeki ingkang lumintu. Sedaya pangajab ingkang sae mugi enggal kasembadan.",
+            "Matur nuwun sampun dados pepadhang lan panglipur ing saben dina. Tetep dados pribadhi ingkang andhap asor lan kebak tresna."
+          ],
+          translation: "Terjemahan: Selamat ulang tahun, semoga selalu diberkahi. Semoga di usia yang baru ini Tuhan senantiasa memberi kesehatan, ketenteraman hati, dan rezeki yang mengalir, serta segala harapan baikmu segera terwujud.",
+          closing: "Kanthi donga lan katresnan tulus."
+        },
+        su: {
+          title: "Pangdu’a ti Jero Hate",
+          greeting: "Wilujeng tepang taun, mugia salawasna bagja.",
+          paragraphs: [
+            "Dina dinten anu istimewa ieu, mugia sagala rupi kahadean, kasehatan, sareng kabagjaan teras ngalir dina kahirupan anjeun. Sing panjang yuswa, jembar manah, sareng laksana sagala cita-cita.",
+            "Hatur nuhun tos janten alesan seuri anu paling tulus."
+          ],
+          translation: "Terjemahan: Selamat ulang tahun, semoga selalu bahagia. Di hari istimewa ini, semoga segala kebaikan, kesehatan, dan kebahagiaan terus mengalir dalam hidupmu, panjang umur, lapang hati, dan tercapai seluruh cita-citamu.",
+          closing: "Kalayan kaasih anu tulus."
+        }
+      };
+
+      /* ============================================================================
+       * 2. DAFTAR 105 BAHASA DUNIA & NUSANTARA
+       * ============================================================================ */
+      const LANGUAGES = [
+        { id: "id", name: "Indonesia", native: "Bahasa Indonesia", phrase: "Selamat Ulang Tahun", wish: "Semoga setiap langkahmu selalu dinaungi kebahagiaan dan cinta yang tak pernah padam.", meaning: "Semoga setiap langkahmu selalu dinaungi kebahagiaan dan cinta yang tak pernah padam." },
+        { id: "jv", name: "Jawa", native: "Basa Jawa", phrase: "Sugeng Tanggap Warsa", wish: "Mugi tansah pinaringan bagas waras lan kabagyan ingkang langgeng.", meaning: "Semoga senantiasa dianugerahi kesehatan dan kebahagiaan yang abadi." },
+        { id: "su", name: "Sunda", native: "Basa Sunda", phrase: "Wilujeng Tepang Taun", wish: "Mugia panjang yuswa, dipaparin kaséhatan, sarta bagja salawasna.", meaning: "Semoga panjang umur, diberi kesehatan, dan bahagia selamanya." },
+        { id: "ban", name: "Bali", native: "Basa Bali", phrase: "Rahajeng Wanti Warsa", wish: "Dumogi setata manggihin kerahayuan, keslametan, lan bagia.", meaning: "Semoga selalu menemukan kesejahteraan, keselamatan, dan kebahagiaan." },
+        { id: "min", name: "Minangkabau", native: "Baso Minang", phrase: "Salamaik Hari Lahia", wish: "Samoga panjang umua, murah rasaki, jo taruih babahagia.", meaning: "Semoga panjang umur, murah rezeki, dan selalu berbahagia." },
+        { id: "bbc", name: "Batak Toba", native: "Hata Batak", phrase: "Selamat Ari Tubu", wish: "Sai ganjang ma umurmu jala dipasupasu Tuhan ngolumu.", meaning: "Semoga panjang umurmu dan Tuhan memberkati setiap langkah hidupmu." },
+        { id: "bug", name: "Bugis", native: "Basa Ugi", phrase: "Salama’ Esso Jajiammu", wish: "Mamuare’i malampé sunge’mu na masannang atimmu.", meaning: "Semoga panjang umurmu dan selalu tenang serta bahagia hatimu." },
+        { id: "ace", name: "Aceh", native: "Basa Acèh", phrase: "Seulamat Uroe Lahe", wish: "Seumoga panyang umu, sehat badan, ngon meubahgia sabe.", meaning: "Semoga panjang umur, sehat raga, dan berbahagia selalu." },
+        { id: "bjn", name: "Banjar", native: "Basa Banjar", phrase: "Selamat Hari Dirgahayu", wish: "Mudahan panjang umur, sehat walafiat, wan himung tarus.", meaning: "Semoga panjang umur, sehat walafiat, dan selalu bergembira." },
+        { id: "mad", name: "Madura", native: "Bhâsa Madhurâ", phrase: "Salamet Are Laher", wish: "Moga lanjang omor, bânnyak rajhekkè, tor senneng terros.", meaning: "Semoga panjang umur, banyak rezeki, dan bahagia selalu." },
+        { id: "en", name: "Inggris", native: "English", phrase: "Happy Birthday", wish: "May your days ahead glow with wonder, laughter, and gentle love.", meaning: "Semoga hari-harimu ke depan bersinar oleh keajaiban, tawa, dan kasih yang lembut." },
+        { id: "ja", name: "Jepang", native: "日本語", phrase: "お誕生日おめでとう", wish: "あなたの笑顔が、これからもずっと輝き続けますように。", meaning: "Semoga senyummu terus bersinar terang mulai hari ini dan seterusnya." },
+        { id: "ko", name: "Korea", native: "한국어", phrase: "생일 축하해요", wish: "오늘 하루가 세상에서 가장 따뜻하고 행복한 기억으로 남길 바라요.", meaning: "Semoga hari ini menjadi kenangan yang paling hangat dan bahagia di dunia." },
+        { id: "zh", name: "Mandarin", native: "中文", phrase: "生日快乐", wish: "愿你岁岁平安，眼中总有星辰与温柔的光。", meaning: "Semoga engkau damai sepanjang tahun, dan matamu selalu menyimpan cahaya bintang yang lembut." },
+        { id: "yue", name: "Kanton", native: "廣東話", phrase: "生日快樂", wish: "祝你日日開心，夢想成真，幸福常伴左右。", meaning: "Semoga kamu gembira setiap hari, mimpimu terwujud, dan bahagia selalu menyertaimu." },
+        { id: "fr", name: "Prancis", native: "Français", phrase: "Joyeux Anniversaire", wish: "Que cette nouvelle année t’apporte mille raisons de sourire.", meaning: "Semoga tahun baru usiamu ini membawakan seribu alasan untuk tersenyum." },
+        { id: "es", name: "Spanyol", native: "Español", phrase: "Feliz Cumpleaños", wish: "Que la vida te regale momentos tan hermosos como tu corazón.", meaning: "Semoga hidup menghadiahkanmu momen-momen seindah hatimu." },
+        { id: "pt", name: "Portugis", native: "Português", phrase: "Feliz Aniversário", wish: "Que cada novo amanhecer floresça com paz, luz e alegria.", meaning: "Semoga setiap fajar baru mekar bersama kedamaian, cahaya, dan sukacita." },
+        { id: "it", name: "Italia", native: "Italiano", phrase: "Buon Compleanno", wish: "Che questo giorno sia dolce come un sogno che diventa realtà.", meaning: "Semoga hari ini semanis mimpi indah yang menjadi kenyataan." },
+        { id: "de", name: "Jerman", native: "Deutsch", phrase: "Alles Gute zum Geburtstag", wish: "Möge dein neues Lebensjahr voller Licht, Wärme und Wunder sein.", meaning: "Semoga tahun barumu penuh dengan cahaya, kehangatan, dan keajaiban." },
+        { id: "nl", name: "Belanda", native: "Nederlands", phrase: "Fijne Verjaardag", wish: "Dat al je mooie dromen dit jaar zachtjes mogen uitkomen.", meaning: "Semoga semua mimpi indahmu di tahun ini perlahan menjadi nyata." },
+        { id: "ru", name: "Rusia", native: "Русский", phrase: "С днём рождения", wish: "Пусть каждый твой день будет согрет любовью, светом и нежностью.", meaning: "Semoga setiap harimu selalu dihangatkan oleh cinta, cahaya, dan kelembutan." },
+        { id: "ar", name: "Arab", native: "العربية", phrase: "عيد ميلاد سعيد", wish: "أتمنى لك عاماً جديداً مليئاً بالنور والفرح والسلام الدائم.", meaning: "Aku mendoakan tahun barumu dipenuhi cahaya, kebahagiaan, dan kedamaian abadi." },
+        { id: "tr", name: "Turki", native: "Türkçe", phrase: "Doğum Günün Kutlu Olsun", wish: "Yeni yaşın kalbine huzur, yüzüne hiç solmayan bir gülümseme getirsin.", meaning: "Semoga usia barumu membawa damai di hati dan senyum yang tak pernah pudar." },
+        { id: "fa", name: "Persia", native: "فارسی", phrase: "تولدت مبارک", wish: "امیدوارم سال پیش رو پر از عشق، آرامش و روزهای روشن باشد.", meaning: "Semoga tahun di depanmu penuh dengan cinta, ketenangan, dan hari-hari yang cerah." },
+        { id: "hi", name: "Hindi", native: "हिन्दी", phrase: "जन्मदिन मुबारक हो", wish: "ईश्वर करे आपका आने वाला हर दिन खुशियों और रोशनी से भरा रहे।", meaning: "Semoga setiap hari yang akan datang selalu dipenuhi kebahagiaan dan cahaya." },
+        { id: "ur", name: "Urdu", native: "اردو", phrase: "سالگرہ مبارک", wish: "دعا ہے کہ آپ کی زندگی ہمیشہ محبت، سکون اور مسکراہٹوں سے مہکتی رہے۔", meaning: "Doaku semoga hidupmu selalu harum oleh cinta, ketenangan, dan senyuman." },
+        { id: "bn", name: "Bengali", native: "বাংলা", phrase: "শুভ জন্মদিন", wish: "তোমার প্রতিটি দিন ভালোবাসা, আলো এবং আনন্দে ভরে উঠুক।", meaning: "Semoga setiap harimu dipenuhi kasih sayang, cahaya, dan kegembiraan." },
+        { id: "ta", name: "Tamil", native: "தமிழ்", phrase: "பிறந்தநாள் வாழ்த்துக்கள்", wish: "உங்கள் வாழ்க்கையில் மகிழ்ச்சியும் அமைதியும் என்றும் நிலைத்திருக்கட்டும்.", meaning: "Semoga kebahagiaan dan kedamaian senantiasa menetap dalam hidupmu." },
+        { id: "te", name: "Telugu", native: "తెలుగు", phrase: "పుట్టినరోజు శుభాకాంక్షలు", wish: "మీ ప్రతి రోజు ఆనందం, ఆరోగ్యం మరియు ప్రేమతో నిండి ఉండాలని కోరుకుంటున్నాను.", meaning: "Kuharap setiap harimu dipenuhi kebahagiaan, kesehatan, dan cinta." },
+        { id: "mr", name: "Marathi", native: "मराठी", phrase: "वाढदिवसाच्या शुभेच्छा", wish: "तुमचे येणारे प्रत्येक वर्ष सुखाचे, समृद्धीचे आणि आनंदाचे जावो.", meaning: "Semoga setiap tahun yang datang membawa kebahagiaan, kelimpahan, dan sukacita." },
+        { id: "gu", name: "Gujarati", native: "ગુજરાતી", phrase: "જન્મદિવસની શુભેચ્છા", wish: "તમારું જીવન હંમેશા ખુશીઓ અને પ્રકાશથી ઝળહળતું રહે.", meaning: "Semoga hidupmu senantiasa berkilau dengan kebahagiaan dan cahaya." },
+        { id: "pa", name: "Punjabi", native: "ਪੰਜਾਬੀ", phrase: "ਜਨਮਦਿਨ ਮੁਬਾਰਕ", wish: "ਰੱਬ ਕਰੇ ਤੁਹਾਡਾ ਹਰ ਦਿਨ ਖੁਸ਼ੀਆਂ ਅਤੇ ਮੁਸਕਰਾਹਟਾਂ ਨਾਲ ਭਰਿਆ ਰਹੇ।", meaning: "Semoga setiap harimu selalu diberkahi sukacita dan senyuman hangat." },
+        { id: "ml", name: "Malayalam", native: "മലയാളം", phrase: "ജന്മദിനാശംസകൾ", wish: "നിങ്ങളുടെ ജീവിതം സ്നേഹവും സന്തോഷവും കൊണ്ട് നിറയട്ടെ.", meaning: "Semoga hidupmu dipenuhi dengan kasih sayang dan kebahagiaan yang tulus." },
+        { id: "kn", name: "Kannada", native: "ಕನ್ನಡ", phrase: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", wish: "ನಿಮ್ಮ ಜೀವನದಲ್ಲಿ ಸಂತೋಷ, ಶಾಂತಿ ಮತ್ತು ಪ್ರೀತಿ ಸದಾ ತುಂಬಿರಲಿ.", meaning: "Semoga kebahagiaan, kedamaian, dan cinta selalu mengisi hidupmu." },
+        { id: "si", name: "Sinhala", native: "සිංහල", phrase: "සුභ උපන්දිනයක්", wish: "ඔබේ ජීවිතය සතුටින්, සාමයෙන් සහ ආදරයෙන් පිරී යේවා.", meaning: "Semoga hidupmu dipenuhi kebahagiaan, kedamaian, dan kasih sayang." },
+        { id: "ne", name: "Nepal", native: "नेपाली", phrase: "जन्मदिनको शुभकामना", wish: "तपाईंको आउने दिनहरू सुख, शान्ति र मुस्कानले भरिपूर्ण होऊन्।", meaning: "Semoga hari-hari mendatangmu penuh kebahagiaan, kedamaian, dan senyuman." },
+        { id: "th", name: "Thailand", native: "ไทย", phrase: "สุขสันต์วันเกิด", wish: "ขอให้ทุกวันของคุณเต็มไปด้วยรอยยิ้ม ความสุข และความอบอุ่นในหัวใจ", meaning: "Semoga setiap harimu dipenuhi senyuman, kebahagiaan, dan kehangatan di dalam hati." },
+        { id: "vi", name: "Vietnam", native: "Tiếng Việt", phrase: "Chúc Mừng Sinh Nhật", wish: "Chúc bạn một tuổi mới rực rỡ, bình an và luôn được yêu thương.", meaning: "Semoga di usia barumu ini kamu bersinar cerah, damai, dan selalu dicintai." },
+        { id: "tl", name: "Tagalog", native: "Filipino", phrase: "Maligayang Kaarawan", wish: "Nawa’y mapuno ng ligaya, pag-ibig, at liwanag ang bawat araw mo.", meaning: "Semoga setiap harimu dipenuhi kebahagiaan, cinta, dan cahaya yang hangat." },
+        { id: "ms", name: "Melayu", native: "Bahasa Melayu", phrase: "Selamat Hari Lahir", wish: "Semoga usia baharu ini membawa seribu keberkatan dan senyuman yang abadi.", meaning: "Semoga usia baru ini membawa seribu keberkahan dan senyuman yang abadi." },
+        { id: "my", name: "Burma", native: "မြန်မာ", phrase: "ပျော်ရွှင်ဖွယ်မွေးနေ့", wish: "သင့်ဘဝတစ်လျှောက်လုံး ငြိမ်းချမ်းပျော်ရွှင်မှုများ ပြည့်စုံပါစေ။", meaning: "Semoga sepanjang hidupmu selalu dipenuhi kedamaian dan kebahagiaan." },
+        { id: "km", name: "Khmer", native: "ភាសាខ្មែរ", phrase: "រីករាយថ្ងៃកំណើត", wish: "សូមឱ្យជីវិតរបស់អ្នកពោរពេញដោយសុភមង្គល និងក្តីស្រឡាញ់។", meaning: "Semoga hidupmu selalu dipenuhi dengan kebahagiaan dan cinta yang hangat." },
+        { id: "lo", name: "Lao", native: "ລາວ", phrase: "ສຸກສັນວັນເກີດ", wish: "ຂໍໃຫ້ທຸກມື້ຂອງເຈົ້າເຕັມໄປດ້ວຍຄວາມສຸກ ແລະ ຮອຍຍິ້ມ.", meaning: "Semoga setiap harimu dipenuhi kebahagiaan dan senyuman yang tulus." },
+        { id: "el", name: "Yunani", native: "Ελληνικά", phrase: "Χρόνια Πολλά", wish: "Εύχομαι η ζωή σου να ανθίζει πάντα με φως, αγάπη και χαμόγελα.", meaning: "Semoga hidupmu selalu mekar dengan cahaya, cinta, dan senyuman." },
+        { id: "pl", name: "Polandia", native: "Polski", phrase: "Wszystkiego najlepszego", wish: "Niech każdy Twój dzień będzie małym cudem pełnym ciepła i radości.", meaning: "Semoga setiap harimu menjadi keajaiban kecil yang penuh kehangatan dan sukacita." },
+        { id: "uk", name: "Ukraina", native: "Українська", phrase: "З днем народження", wish: "Нехай у твоєму серці завжди цвіте весна, любов і тихе щастя.", meaning: "Semoga di hatimu selalu mekar musim semi, cinta, dan kebahagiaan yang tenang." },
+        { id: "cs", name: "Ceko", native: "Čeština", phrase: "Všechno nejlepší", wish: "Ať každý Tvůj den září radostí, láskou a splněnými sny.", meaning: "Semoga setiap harimu bersinar oleh sukacita, cinta, dan mimpi yang terwujud." },
+        { id: "sk", name: "Slowakia", native: "Slovenčina", phrase: "Všetko najlepšie", wish: "Nech Ťa na každom kroku sprevádza láska, pokoj a úsmev.", meaning: "Semoga cinta, kedamaian, dan senyuman selalu menyertai setiap langkahmu." },
+        { id: "hu", name: "Hungaria", native: "Magyar", phrase: "Boldog születésnapot", wish: "Kívánom, hogy minden napod ragyogjon a szeretettől és a békétől.", meaning: "Kuharap setiap harimu selalu bersinar oleh kasih sayang dan kedamaian." },
+        { id: "ro", name: "Rumania", native: "Română", phrase: "La mulți ani", wish: "Fie ca fiecare clipă să-ți aducă lumină, bucurie și iubire.", meaning: "Semoga setiap detik menghadirkan cahaya, sukacita, dan cinta bagimu." },
+        { id: "bg", name: "Bulgaria", native: "Български", phrase: "Честит рожден ден", wish: "Нека животът ти бъде нежен, светъл и изпълнен с обич.", meaning: "Semoga hidupmu lembut, terang, dan dipenuhi kasih sayang." },
+        { id: "hr", name: "Kroasia", native: "Hrvatski", phrase: "Sretan rođendan", wish: "Neka ti svaki novi dan donese mir, toplinu i osmijeh od srca.", meaning: "Semoga setiap hari baru membawamu damai, kehangatan, dan senyum dari hati." },
+        { id: "sr", name: "Serbia", native: "Српски", phrase: "Срећан рођендан", wish: "Нека ти срце увек буде пуно љубави, наде и радости.", meaning: "Semoga hatimu selalu dipenuhi cinta, harapan, dan kegembiraan." },
+        { id: "sl", name: "Slovenia", native: "Slovenščina", phrase: "Vse najboljše", wish: "Naj tvoje dni vedno grejeta ljubezen in tiha sreča.", meaning: "Semoga hari-harimu selalu dihangatkan oleh cinta dan kebahagiaan yang tenang." },
+        { id: "sv", name: "Swedia", native: "Svenska", phrase: "Grattis på födelsedagen", wish: "Må ditt nya år fyllas av mjukt ljus, värme och vackra stunder.", meaning: "Semoga tahun barumu dipenuhi cahaya lembut, kehangatan, dan momen-momen indah." },
+        { id: "no", name: "Norwegia", native: "Norsk", phrase: "Gratulerer med dagen", wish: "Måtte hver dag gi deg nye grunner til å smile fra hjertet.", meaning: "Semoga setiap hari memberimu alasan baru untuk tersenyum dari hati." },
+        { id: "da", name: "Denmark", native: "Dansk", phrase: "Tillykke med fødselsdagen", wish: "Må dit nye år blomstre med glæde, kærlighed og ro.", meaning: "Semoga tahun barumu mekar dengan sukacita, cinta, dan ketenangan." },
+        { id: "fi", name: "Finlandia", native: "Suomi", phrase: "Hyvää syntymäpäivää", wish: "Toivon sinulle lempeitä aamuja, iloa ja valoa jokaiseen päivään.", meaning: "Kuharap engkau dikaruniai pagi yang lembut, sukacita, dan cahaya setiap hari." },
+        { id: "is", name: "Islandia", native: "Íslenska", phrase: "Til hamingju með afmælið", wish: "Megi lífið alltaf færa þér hlýju, birtu og hamingju.", meaning: "Semoga hidup senantiasa memberimu kehangatan, cahaya, dan kebahagiaan." },
+        { id: "ga", name: "Irlandia", native: "Gaeilge", phrase: "Lá breithe sona duit", wish: "Go raibh áthas agus grá i do chroí i gcónaí.", meaning: "Semoga sukacita dan cinta senantiasa bersemayam di dalam hatimu." },
+        { id: "gd", name: "Skotlandia", native: "Gàidhlig", phrase: "Co-là-breith sona dhut", wish: "Gu robh gach latha làn de shòlas agus de shìth.", meaning: "Semoga setiap harimu dipenuhi dengan sukacita dan kedamaian." },
+        { id: "cy", name: "Wales", native: "Cymraeg", phrase: "Penblwydd Hapus", wish: "Boed i’th flwyddyn newydd fod yn llawn goleuni a chariad.", meaning: "Semoga tahun barumu selalu dipenuhi oleh cahaya dan kasih." },
+        { id: "eu", name: "Basque", native: "Euskara", phrase: "Zorionak zure urtebetetzean", wish: "Zure egun guztiak argiz, maitasunez eta irribarrez bete daitezela.", meaning: "Semoga seluruh harimu dipenuhi cahaya, cinta, dan senyuman." },
+        { id: "ca", name: "Katalan", native: "Català", phrase: "Per molts anys", wish: "Que cada pas del teu camí floreixi amb alegria i tendresa.", meaning: "Semoga setiap langkah di jalanmu mekar dengan sukacita dan kelembutan." },
+        { id: "gl", name: "Galisia", native: "Galego", phrase: "Feliz aniversario", wish: "Que a vida che sorría sempre con luz e dozura.", meaning: "Semoga hidup selalu tersenyum kepadamu dengan cahaya dan kemanisan." },
+        { id: "la", name: "Latin", native: "Latina", phrase: "Felix dies natalis", wish: "Utinam semper in luce, amore et pace floreas.", meaning: "Semoga engkau senantiasa mekar dalam cahaya, cinta, dan kedamaian." },
+        { id: "he", name: "Ibrani", native: "עברית", phrase: "יום הולדת שמח", wish: "מי ייתן וכל ימיך יתמלאו באור, שמחה ואהבה אינסופית.", meaning: "Semoga seluruh harimu dipenuhi cahaya, kegembiraan, dan cinta yang tak berujung." },
+        { id: "sw", name: "Swahili", native: "Kiswahili", phrase: "Heri ya siku ya kuzaliwa", wish: "Maisha yako yajae furaha, amani na upendo usio na mwisho.", meaning: "Semoga hidupmu dipenuhi kebahagiaan, kedamaian, dan cinta tanpa akhir." },
+        { id: "af", name: "Afrikaans", native: "Afrikaans", phrase: "Gelukkige verjaarsdag", wish: "Mag jou lewe altyd blom soos ’n roos vol lig en liefde.", meaning: "Semoga hidupmu selalu mekar bagai mawar yang penuh cahaya dan cinta." },
+        { id: "zu", name: "Zulu", native: "isiZulu", phrase: "Usuku olumnandi lokuzalwa", wish: "Inhliziyo yakho mayigcwale injabulo, ukuthula nothando.", meaning: "Semoga hatimu dipenuhi sukacita, kedamaian, dan kasih sayang." },
+        { id: "xh", name: "Xhosa", native: "isiXhosa", phrase: "Usuku lokuzalwa olumnandi", wish: "Ubomi bakho mabukhanye ngovuyo, uxolo nothando olungapheliyo.", meaning: "Semoga hidupmu bersinar dengan kebahagiaan, damai, dan cinta abadi." },
+        { id: "yo", name: "Yoruba", native: "Yorùbá", phrase: "Ku ojo ibi", wish: "Ki ayo, alafia ati ife ma wa pelu re ni gbogbo igba.", meaning: "Semoga sukacita, kedamaian, dan cinta selalu menyertaimu sepanjang waktu." },
+        { id: "ig", name: "Igbo", native: "Asụsụ Igbo", phrase: "Ezi ncheta ọmụmụ", wish: "Ka ndụ gị jupụta n’ọṅụ, udo na ịhụnanya ebighị ebi.", meaning: "Semoga hidupmu dipenuhi sukacita, kedamaian, dan cinta yang kekal." },
+        { id: "ha", name: "Hausa", native: "Hausa", phrase: "Barka da ranar haihuwa", wish: "Allah ya cika rayuwarka da farin ciki, lafiya da salama.", meaning: "Semoga hidupmu selalu dipenuhi kebahagiaan, kesehatan, dan kedamaian." },
+        { id: "am", name: "Amharik", native: "አማርኛ", phrase: "መልካም ልደት", wish: "ህይወትህ ሁሉ በደስታ፣ በፍቅር እና በብርሃን የተሞላ ይሁን።", meaning: "Semoga seluruh hidupmu dipenuhi kebahagiaan, cinta, dan cahaya." },
+        { id: "so", name: "Somali", native: "Soomaali", phrase: "Dhalasho wacan", wish: "Noloshaadu ha noqoto mid ay ka buuxaan farxad, nabad iyo jacayl.", meaning: "Semoga hidupmu selalu dipenuhi kebahagiaan, kedamaian, dan kasih." },
+        { id: "mg", name: "Malagasy", native: "Malagasy", phrase: "Arahabaina nahatratra ny tsingerintaona", wish: "Ho feno fifaliana, fiadanana ary fitiavana mandrakariva ny fiainanao.", meaning: "Semoga hidupmu selalu dipenuhi sukacita, kedamaian, dan cinta selamanya." },
+        { id: "ka", name: "Georgia", native: "ქართული", phrase: "გილოცავ დაბადების დღეს", wish: "შენი ყოველი დღე სავსე იყოს სითბოთი, სიყვარულით და ბედნიერებით.", meaning: "Semoga setiap harimu dipenuhi kehangatan, cinta, dan kebahagiaan." },
+        { id: "hy", name: "Armenia", native: "Հայերեն", phrase: "Ծնունդդ շնորհավոր", wish: "Թող քո ամբողջ կյանքը լցվի լույսով, ժպիտներով և սիրով։", meaning: "Semoga seluruh hidupmu dipenuhi cahaya, senyuman, dan cinta." },
+        { id: "az", name: "Azerbaijan", native: "Azərbaycanca", phrase: "Ad günün mübarək", wish: "Həyatın həmişə sevgi, işıq və gözəl xatirələrlə dolu olsun.", meaning: "Semoga hidupmu selalu dipenuhi cinta, cahaya, dan kenangan yang indah." },
+        { id: "kk", name: "Kazakh", native: "Қазақша", phrase: "Туған күніңмен", wish: "Өмірің бақытқа, махаббатқа және жарқын күндерге толы болсын.", meaning: "Semoga hidupmu dipenuhi kebahagiaan, cinta, dan hari-hari yang cerah." },
+        { id: "uz", name: "Uzbek", native: "Oʻzbekcha", phrase: "Tug'ilgan kuningiz bilan", wish: "Har bir kuningiz quvonch, mehr-muhabbat va tinchlikka to'la bo'lsin.", meaning: "Semoga setiap harimu dipenuhi sukacita, kasih sayang, dan ketenangan." },
+        { id: "ky", name: "Kirgiz", native: "Кыргызча", phrase: "Туулган күнүң менен", wish: "Жүрөгүңдө ар дайым жылуулук, кубаныч жана сүйүү жашасын.", meaning: "Semoga di hatimu selalu hidup kehangatan, kebahagiaan, dan cinta." },
+        { id: "mn", name: "Mongol", native: "Монгол", phrase: "Төрсөн өдрийн мэнд", wish: "Таны амьдрал үргэлж гэрэл гэгээ, хайр, аз жаргалаар дүүрэн байг.", meaning: "Semoga hidupmu selalu penuh cahaya terang, cinta, dan keberuntungan." },
+        { id: "bo", name: "Tibet", native: "བོད་སྐད", phrase: "སྐྱེས་སྐར་ལ་བཀྲ་ཤིས་བདེ་ལེགས།", wish: "ཁྱེད་ཀྱི་མི་ཚེ་ནང་བདེ་སྐྱིད་དང་བྱམས་བརྩེ་རྟག་ཏུ་རྒྱས་པར་ཤོག", meaning: "Semoga dalam hidupmu kebahagiaan dan kasih sayang senantiasa mekar." },
+        { id: "sq", name: "Albania", native: "Shqip", phrase: "Gëzuar ditëlindjen", wish: "Çdo ditë e jotja u mbushtë me dritë, dashuri dhe buzëqeshje.", meaning: "Semoga setiap harimu dipenuhi cahaya, cinta, dan senyuman." },
+        { id: "lt", name: "Lithuania", native: "Lietuvių", phrase: "Su gimtadieniu", wish: "Tegul Tavo gyvenimas žydi šviesa, šiluma ir tikru džiaugsmu.", meaning: "Semoga hidupmu mekar oleh cahaya, kehangatan, dan sukacita sejati." },
+        { id: "lv", name: "Latvia", native: "Latviešu", phrase: "Daudz laimes dzimšanas dienā", wish: "Lai katra diena dāvā Tev mieru, mīlestību un skaistus mirkļus.", meaning: "Semoga setiap hari menghadiahkanmu damai, cinta, dan momen indah." },
+        { id: "et", name: "Estonia", native: "Eesti", phrase: "Palju õnne sünnipäevaks", wish: "Olgu su iga päev täis soojust, valgust ja siirast rõõmu.", meaning: "Semoga setiap harimu dipenuhi kehangatan, cahaya, dan kegembiraan tulus." },
+        { id: "be", name: "Belarusia", native: "Беларуская", phrase: "З днём нараджэння", wish: "Няхай у тваім жыцці заўсёды квітнеюць любоў, святло і дабро.", meaning: "Semoga dalam hidupmu senantiasa mekar cinta, cahaya, dan kebaikan." },
+        { id: "mk", name: "Makedonia", native: "Македонски", phrase: "Среќен роденден", wish: "Нека секој твој ден биде исполнет со љубов, топлина и насмевки.", meaning: "Semoga setiap harimu dipenuhi cinta, kehangatan, dan senyuman." },
+        { id: "bs", name: "Bosnia", native: "Bosanski", phrase: "Sretan rođendan", wish: "Neka ti srce uvijek bude puno mira, sreće i iskrene ljubavi.", meaning: "Semoga hatimu selalu dipenuhi kedamaian, kebahagiaan, dan cinta tulus." },
+        { id: "mt", name: "Malta", native: "Malti", phrase: "Għeluq sninek it-tajjeb", wish: "Jalla ħajtek tkun dejjem mimlija dawl, imħabba u ferħ.", meaning: "Semoga hidupmu senantiasa dipenuhi cahaya, cinta, dan sukacita." },
+        { id: "lb", name: "Luksemburg", native: "Lëtzebuergesch", phrase: "Alles Guddes fir de Gebuertsdag", wish: "Mäin Wonsch fir dech ass en Joer voller Léift, Laachen a Liicht.", meaning: "Doaku untukmu adalah tahun yang penuh cinta, tawa, dan cahaya." },
+        { id: "eo", name: "Esperanto", native: "Esperanto", phrase: "Feliĉan naskiĝtagon", wish: "Via vivo ĉiam floru per amo, paco kaj hela espero.", meaning: "Semoga hidupmu selalu mekar dengan cinta, kedamaian, dan harapan cerah." },
+        { id: "haw", name: "Hawaii", native: "ʻŌlelo Hawaiʻi", phrase: "Hauʻoli lā hānau", wish: "E piha mau kou ola i ke aloha, ka hauʻoli, a me ka mālamalama.", meaning: "Semoga hidupmu selalu dipenuhi kasih sayang, sukacita, dan cahaya." },
+        { id: "mi", name: "Maori", native: "Te Reo Māori", phrase: "Rā whānau hari", wish: "Kia kī tonu tō ao i te aroha, te hari, me te rangimārie.", meaning: "Semoga duniamu selalu dipenuhi cinta, kegembiraan, dan kedamaian." },
+        { id: "sm", name: "Samoa", native: "Gagana Samoa", phrase: "Manuia lou aso fanau", wish: "Ia tumu lou olaga i le alofa, filemu ma le fiafia e faavavau.", meaning: "Semoga hidupmu dipenuhi cinta, kedamaian, dan kebahagiaan selamanya." },
+        { id: "to", name: "Tonga", native: "Lea Faka-Tonga", phrase: "Monūʻia ho ʻaho fāʻeleʻi", wish: "Ke fonu maʻu pē hoʻo moʻuí ʻi he ʻofá mo e melinó.", meaning: "Semoga hidupmu selalu dipenuhi kasih sayang dan kedamaian." },
+        { id: "fj", name: "Fiji", native: "Na Vosa Vakaviti", phrase: "Marau na siga ni sucu", wish: "Me sinai tu ga na nomu bula ena loloma kei na vakacegu.", meaning: "Semoga hidupmu senantiasa penuh dengan kasih dan ketenangan." },
+        { id: "qu", name: "Quechua", native: "Runasimi", phrase: "Sumaj p'unchaw kachun", wish: "Kawsayniykiqa munakuywan, kusikuywan k'anchachun.", meaning: "Semoga hidupmu bersinar dengan kasih sayang dan kebahagiaan." },
+        { id: "gn", name: "Guarani", native: "Avañe'ẽ", phrase: "Vy'apavẽ nde arambotyre", wish: "Tove ne rekove toñemyenyhẽ mborayhu ha vy'águi tapiaite.", meaning: "Semoga hidupmu selalu dipenuhi cinta dan kegembiraan." },
+        { id: "ku", name: "Kurdi", native: "Kurdî", phrase: "Rojbûna te pîroz be", wish: "Hêvî dikim jiyana te her tim bi evîn, ronahî û şadiyê tije be.", meaning: "Semoga hidupmu selalu dipenuhi cinta, cahaya, dan kebahagiaan." },
+        { id: "ps", name: "Pashto", native: "پښتو", phrase: "کلیزه دې مبارک شه", wish: "هیله ده چې ستا هره ورځ له مینې، سولې او خوښیو ډکه وي.", meaning: "Semoga setiap harimu selalu dipenuhi oleh cinta, damai, dan kegembiraan." }
+      ];
+
+      /* ============================================================================
+       * 3. PEMUATAN THREE.JS & DETEKSI SOFTWARE WEBGL
+       * ============================================================================ */
+      const loadingScreen = document.getElementById("loading-screen");
+      const webglFallback = document.getElementById("webgl-fallback");
+      const container = document.getElementById("canvas-container");
+
+      const isSoftwareGl = (() => {
+        try {
+          const probeCanvas = document.createElement("canvas");
+          const gl = probeCanvas.getContext("webgl2") || probeCanvas.getContext("webgl");
+          if (!gl) return true;
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+          const gpu = String(gl.getParameter(param) || "");
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+          return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+        } catch {
+          return true;
+        }
+      })();
+
+      if (!isSoftwareGl) {
+        document.documentElement.classList.add("use-backdrop");
+      }
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let THREE, OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass;
+      try {
+        const CDN_BASE = "https://esm.sh/three@0.170.0";
+        const [threeMod, orbitMod, composerMod, renderPassMod, bloomMod, outputMod] = await Promise.all([
+          import(/* @vite-ignore */ `${CDN_BASE}`),
+          import(/* @vite-ignore */ `${CDN_BASE}/examples/jsm/controls/OrbitControls.js`),
+          import(/* @vite-ignore */ `${CDN_BASE}/examples/jsm/postprocessing/EffectComposer.js`),
+          import(/* @vite-ignore */ `${CDN_BASE}/examples/jsm/postprocessing/RenderPass.js`),
+          import(/* @vite-ignore */ `${CDN_BASE}/examples/jsm/postprocessing/UnrealBloomPass.js`),
+          import(/* @vite-ignore */ `${CDN_BASE}/examples/jsm/postprocessing/OutputPass.js`)
+        ]);
+        THREE = threeMod;
+        OrbitControls = orbitMod.OrbitControls;
+        EffectComposer = composerMod.EffectComposer;
+        RenderPass = renderPassMod.RenderPass;
+        UnrealBloomPass = bloomMod.UnrealBloomPass;
+        OutputPass = outputMod.OutputPass;
+      } catch (err) {
+        console.error("Gagal memuat pustaka 3D:", err);
+        loadingScreen.classList.add("is-hidden");
+        webglFallback.classList.add("is-visible");
+        throw err;
+      }
+
+      /* ============================================================================
+       * 4. INISIALISASI SCENE, CAMERA, RENDERER & POST-PROCESSING
+       * ============================================================================ */
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: !isSoftwareGl,
+          powerPreference: "high-performance",
+          alpha: false
+        });
+      } catch {
+        loadingScreen.classList.add("is-hidden");
+        webglFallback.classList.add("is-visible");
+        throw new Error("WebGLRenderer tidak tersedia.");
+      }
+
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070205);
+      scene.fog = new THREE.FogExp2(0x070205, 0.036);
+
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      const INITIAL_CAM_POS = new THREE.Vector3(0.4, 1.85, 7.6);
+      const INITIAL_TARGET = new THREE.Vector3(0, -0.55, 0);
+      camera.position.copy(INITIAL_CAM_POS);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(INITIAL_TARGET);
+      controls.enableDamping = !isSoftwareGl;
+      controls.dampingFactor = 0.055;
+      controls.minDistance = 1.5;
+      controls.maxDistance = 16.5;
+      controls.maxPolarAngle = Math.PI * 0.92;
+      controls.minPolarAngle = 0.08;
+      controls.enablePan = true;
+      controls.panSpeed = 0.65;
+      controls.rotateSpeed = 0.78;
+      controls.zoomSpeed = 0.9;
+      controls.autoRotate = !isSoftwareGl && !prefersReducedMotion;
+      controls.autoRotateSpeed = 0.62;
+      controls.update();
+
+      // WebGL context safety
+      renderer.domElement.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+      });
+
+      // Post-Processing (UnrealBloomPass diaktifkan pada GPU untuk efek halo mawar)
+      let composer = null;
+      let bloomPass = null;
+      if (!isSoftwareGl) {
+        composer = new EffectComposer(renderer);
+        composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        composer.setSize(width, height);
+        const renderPass = new RenderPass(scene, camera);
+        composer.addPass(renderPass);
+
+        bloomPass = new UnrealBloomPass(
+          new THREE.Vector2(width, height),
+          0.46, // strength halus agar teks tetap tajam
+          0.62, // radius lembut
+          0.64  // threshold
+        );
+        composer.addPass(bloomPass);
+        composer.addPass(new OutputPass());
+      }
+
+      /* ============================================================================
+       * 5. MEMBUAT TEXTURE ATLAS TIPOGRAFI BERESOLUSI TINGGI (105 BAHASA)
+       * ============================================================================ */
+      function createTypographyAtlas(languages, maxTextureSize) {
+        const cols = 8;
+        const rows = 16; // 128 slot untuk 105 bahasa
+        const atlasSize = Math.min(4096, maxTextureSize || 4096);
+        const cellW = atlasSize / cols;
+        const cellH = atlasSize / rows;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = atlasSize;
+        canvas.height = atlasSize;
+        const ctx = canvas.getContext("2d");
+
+        ctx.clearRect(0, 0, atlasSize, atlasSize);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const fontFamily =
+          '"Plus Jakarta Sans", "Noto Sans", "Hiragino Sans", "Malgun Gothic", "Microsoft YaHei", "Noto Sans Arabic", "Noto Sans Devanagari", "Segoe UI", sans-serif';
+
+        const uvEntries = [];
+        const padX = cellW * 0.08;
+        const maxTextW = cellW - padX * 2;
+        const baseFontPx = Math.round(cellH * 0.42);
+
+        for (let i = 0; i < languages.length; i++) {
+          const lang = languages[i];
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const cx = col * cellW + cellW * 0.5;
+          const cy = row * cellH + cellH * 0.5;
+
+          // Skala ukuran font otomatis agar frasa terpanjang tidak terpotong
+          let fontSize = baseFontPx;
+          ctx.font = `600 ${fontSize}px ${fontFamily}`;
+          let measured = ctx.measureText(lang.phrase).width;
+          if (measured > maxTextW) {
+            fontSize = Math.max(16, Math.floor(fontSize * (maxTextW / measured)));
+            ctx.font = `600 ${fontSize}px ${fontFamily}`;
+            measured = ctx.measureText(lang.phrase).width;
+          }
+
+          // Sedikit halo gelap lembut agar teks tetap kontras saat bertumpuk
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+          ctx.shadowBlur = Math.max(4, Math.round(fontSize * 0.16));
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(lang.phrase, cx, cy);
+          ctx.restore();
+
+          // Koordinat UV untuk quad (Canvas Y=0 di atas, Texture V=1 di atas)
+          const u0 = col / cols;
+          const v0 = 1 - (row + 1) / rows;
+          const uw = 1 / cols;
+          const vh = 1 / rows;
+          const textAspect = Math.max(1.35, Math.min(3.6, (measured + padX * 0.9) / (fontSize * 1.45)));
+
+          uvEntries.push({
+            uvBounds: new THREE.Vector4(u0, v0, uw, vh),
+            aspect: textAspect
+          });
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.generateMipmaps = true;
+        texture.needsUpdate = true;
+
+        return { texture, uvEntries };
+      }
+
+      const atlasData = createTypographyAtlas(LANGUAGES, renderer.capabilities.maxTextureSize);
+
+      /* ============================================================================
+       * 6. PEMBENTUKAN GEOMETRI BUNGA MAWAR 3D (KELOPAK, KUNCUP, KELOPAK HIJAU, TANGKAI & DAUN)
+       * ============================================================================ */
+      function seededRandom(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function buildRoseParticles(languages) {
+        const rand = seededRandom(20261216);
+        const particles = [];
+
+        // Helper warna gradasi kelopak mawar
+        const colDeepMaroon = new THREE.Color(0x5b0516);
+        const colCrimson = new THREE.Color(0xc80d32);
+        const colScarlet = new THREE.Color(0xf41c47);
+        const colRoseEdge = new THREE.Color(0xff94b2);
+        const colStemDark = new THREE.Color(0x0b4f2e);
+        const colStemBright = new THREE.Color(0x1ea866);
+        const colLeafTip = new THREE.Color(0x4ade80);
+
+        const tmpColor = new THREE.Color();
+        const upVec = new THREE.Vector3(0, 1, 0);
+        const centerOrigin = new THREE.Vector3(0, 0.55, 0);
+
+        // Pastikan semua 105 bahasa muncul merata + bahasa utama sedikit lebih sering di kelopak luar
+        const langPool = [];
+        for (let r = 0; r < 24; r++) {
+          for (let l = 0; l < languages.length; l++) {
+            langPool.push(l);
+          }
+        }
+        for (let i = langPool.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const t = langPool[i];
+          langPool[i] = langPool[j];
+          langPool[j] = t;
+        }
+        let langCursor = 0;
+        const nextLangIndex = () => langPool[langCursor++ % langPool.length];
+
+        // Fungsi posisi parametrik titik di atas kelopak ke-p
+        function samplePetalPoint(petalIdx, totalPetals, u, v) {
+          const layer = petalIdx / (totalPetals - 1); // 0 = pusat kuncup, 1 = kelopak terluar
+          const goldenAngle = 2.399963229728653;
+          const baseAzimuth = petalIdx * goldenAngle;
+
+          // Bentuk siluet kelopak (lebar membesar di bagian tengah-atas lalu membulat di puncak)
+          const profileWidth = Math.sin(Math.pow(v, 0.62) * Math.PI * 0.92) * (0.48 + layer * 0.98);
+          const halfArc = (0.62 + layer * 0.42) * profileWidth;
+          const localAngle = u * halfArc;
+
+          // Radius dasar melebar dari kuncup dalam ke kelopak luar
+          const baseRadius = 0.14 + Math.pow(layer, 0.92) * 1.18;
+          // Efek membuka (flare) saat kelopak menjulur ke atas
+          const flare = Math.pow(v, 1.35) * (0.16 + Math.pow(layer, 1.15) * 1.12);
+          // Efek melengkung klasik mawar di tepi atas kelopak (lip curl)
+          const lipCurl = Math.pow(Math.max(0, v - 0.62) / 0.38, 2.0) * (0.1 + layer * 0.44) * (1.0 - 0.35 * u * u);
+          // Cekungan lembut di bagian tengah kelopak
+          const cupDepth = (1.0 - u * u) * 0.12 * Math.sin(v * Math.PI);
+
+          const r = baseRadius + flare + lipCurl + cupDepth;
+          const petalHeight = 0.85 + layer * 0.88;
+          const yBase = 0.08 - layer * 0.18;
+          const yCurlDrop = Math.pow(Math.max(0, v - 0.72) / 0.28, 2.0) * (0.06 + layer * 0.32);
+          const y = yBase + Math.pow(v, 0.82) * petalHeight - yCurlDrop;
+
+          const angle = baseAzimuth + localAngle;
+          return new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+        }
+
+        // 1) KELOPAK MAWAR (30 kelopak spiral berlapis, ~1.800 partikel teks)
+        const totalPetals = 30;
+        for (let p = 0; p < totalPetals; p++) {
+          const layer = p / (totalPetals - 1);
+          const rowsV = Math.round(5 + layer * 5); // 5..10 baris vertikal per kelopak
+          const colsU = Math.round(4 + layer * 5); // 4..9 kolom horizontal per kelopak
+
+          for (let iv = 0; iv < rowsV; iv++) {
+            const v = 0.12 + (iv / Math.max(1, rowsV - 1)) * 0.84;
+            for (let iu = 0; iu < colsU; iu++) {
+              const uBase = colsU === 1 ? 0 : -0.88 + (iu / (colsU - 1)) * 1.76;
+              const u = THREE.MathUtils.clamp(uBase + (rand() - 0.5) * 0.1, -0.95, 0.95);
+              const vJitter = THREE.MathUtils.clamp(v + (rand() - 0.5) * 0.04, 0.08, 0.98);
+
+              const pos = samplePetalPoint(p, totalPetals, u, vJitter);
+              const posU = samplePetalPoint(p, totalPetals, Math.min(0.99, u + 0.04), vJitter);
+              const posV = samplePetalPoint(p, totalPetals, u, Math.min(0.99, vJitter + 0.04));
+
+              // Tentukan basis orientasi lokal di permukaan kelopak agar teks mengikuti lengkungan kelopak
+              const tangentU = posU.clone().sub(pos).normalize();
+              const tangentV = posV.clone().sub(pos).normalize();
+              const normal = new THREE.Vector3().crossVectors(tangentU, tangentV).normalize();
+
+              // Pastikan normal menghadap ke luar dari pusat kuncup
+              const outward = pos.clone().sub(centerOrigin).normalize();
+              if (normal.dot(outward) < 0) {
+                normal.negate();
+                tangentU.negate();
+              }
+              const orthoV = new THREE.Vector3().crossVectors(normal, tangentU).normalize();
+              const rotMat = new THREE.Matrix4().makeBasis(tangentU, orthoV, normal);
+              const quat = new THREE.Quaternion().setFromRotationMatrix(rotMat);
+
+              // Gradasi warna merah marun -> crimson -> merah menyala -> tepi merah muda lembut
+              if (vJitter < 0.42) {
+                tmpColor.copy(colDeepMaroon).lerp(colCrimson, vJitter / 0.42);
+              } else if (vJitter < 0.82) {
+                tmpColor.copy(colCrimson).lerp(colScarlet, (vJitter - 0.42) / 0.4);
+              } else {
+                tmpColor.copy(colScarlet).lerp(colRoseEdge, (vJitter - 0.82) / 0.18);
+              }
+              // Sedikit variasi kecerahan antar lapisan
+              tmpColor.offsetHSL((rand() - 0.5) * 0.015, (rand() - 0.5) * 0.04, layer * 0.05 + (rand() - 0.5) * 0.03);
+
+              // Posisi kuncup awal untuk transisi mekar yang dramatis
+              const budPos = pos.clone();
+              const radialXZ = Math.hypot(budPos.x, budPos.z) || 0.001;
+              const tightR = 0.1 + layer * 0.28 + vJitter * 0.15;
+              budPos.x = (budPos.x / radialXZ) * tightR;
+              budPos.z = (budPos.z / radialXZ) * tightR;
+              budPos.y = 0.15 + vJitter * (0.95 + layer * 0.25);
+
+              const langIndex = nextLangIndex();
+              const baseScale = (0.145 + layer * 0.055) * (0.9 + rand() * 0.2);
+
+              particles.push({
+                partType: "petal",
+                langIndex,
+                targetPos: pos,
+                budPos,
+                targetQuat: quat,
+                baseScale,
+                aspect: atlasData.uvEntries[langIndex].aspect,
+                color: tmpColor.clone(),
+                layerOrder: layer * 0.72 + vJitter * 0.28,
+                phase: rand() * Math.PI * 2,
+                swayAmp: 0.012 + layer * 0.025
+              });
+            }
+          }
+        }
+
+        // 2) KELOPAK HIJAU BAWAH / CALYX (5 sepal zamrud di bawah bunga, ~105 partikel)
+        const sepalCount = 5;
+        for (let s = 0; s < sepalCount; s++) {
+          const baseAzimuth = (s / sepalCount) * Math.PI * 2 + 0.3;
+          for (let iv = 0; iv < 7; iv++) {
+            const v = iv / 6; // 0 = pangkal, 1 = ujung runcing sepal
+            const halfW = (1 - Math.pow(v, 0.85)) * 0.28;
+            const cols = v > 0.7 ? 1 : 3;
+            for (let iu = 0; iu < cols; iu++) {
+              const u = cols === 1 ? 0 : -1 + iu;
+              const angle = baseAzimuth + u * halfW;
+              const r = 0.22 + v * 1.15;
+              const y = -0.14 - Math.sin(v * Math.PI * 0.65) * 0.36 - Math.pow(v, 2) * 0.22;
+              const pos = new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+
+              const tangentU = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+              const outward = new THREE.Vector3(Math.cos(angle), -0.45, Math.sin(angle)).normalize();
+              const tangentV = new THREE.Vector3().crossVectors(outward, tangentU).normalize();
+              const rotMat = new THREE.Matrix4().makeBasis(tangentU, tangentV, outward);
+              const quat = new THREE.Quaternion().setFromRotationMatrix(rotMat);
+
+              tmpColor.copy(colStemDark).lerp(colStemBright, v * 0.85);
+              const langIndex = nextLangIndex();
+
+              particles.push({
+                partType: "sepal",
+                langIndex,
+                targetPos: pos,
+                budPos: pos.clone().multiplyScalar(0.65),
+                targetQuat: quat,
+                baseScale: 0.135,
+                aspect: atlasData.uvEntries[langIndex].aspect,
+                color: tmpColor.clone(),
+                layerOrder: 0.35 + v * 0.35,
+                phase: rand() * Math.PI * 2,
+                swayAmp: 0.015
+              });
+            }
+          }
+        }
+
+        // 3) TANGKAI MELENGKUNG ORGANIK & DURI (Spline 3D, ~260 partikel)
+        const stemCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, -0.08, 0),
+          new THREE.Vector3(0.06, -1.0, 0.05),
+          new THREE.Vector3(-0.08, -2.15, 0.12),
+          new THREE.Vector3(-0.18, -3.2, 0.04),
+          new THREE.Vector3(-0.12, -4.15, -0.05)
+        ]);
+
+        const stemRings = 44;
+        const perRing = 6;
+        for (let i = 0; i < stemRings; i++) {
+          const t = i / (stemRings - 1);
+          const center = stemCurve.getPoint(t);
+          const tangent = stemCurve.getTangent(t).normalize();
+          const ref = Math.abs(tangent.x) < 0.8 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+          const binormal = new THREE.Vector3().crossVectors(tangent, ref).normalize();
+          const normal = new THREE.Vector3().crossVectors(binormal, tangent).normalize();
+          const radius = 0.125 - t * 0.025;
+
+          for (let j = 0; j < perRing; j++) {
+            const theta = (j / perRing) * Math.PI * 2 + i * 0.42;
+            const radial = binormal.clone().multiplyScalar(Math.cos(theta)).add(normal.clone().multiplyScalar(Math.sin(theta)));
+            const pos = center.clone().addScaledVector(radial, radius);
+
+            // Teks melingkar/mengikuti alur tangkai
+            const right = tangent.clone().cross(radial).normalize();
+            const up = tangent.clone().negate();
+            const rotMat = new THREE.Matrix4().makeBasis(right, up, radial);
+            const quat = new THREE.Quaternion().setFromRotationMatrix(rotMat);
+
+            tmpColor.copy(colStemDark).lerp(colStemBright, 0.25 + (1 - t) * 0.45 + rand() * 0.15);
+            const langIndex = nextLangIndex();
+
+            particles.push({
+              partType: "stem",
+              langIndex,
+              targetPos: pos,
+              budPos: pos.clone(),
+              targetQuat: quat,
+              baseScale: 0.12,
+              aspect: atlasData.uvEntries[langIndex].aspect,
+              color: tmpColor.clone(),
+              layerOrder: t * 0.55,
+              phase: rand() * Math.PI * 2,
+              swayAmp: t * 0.028
+            });
+          }
+        }
+
+        // 4) DUA CABANG DAUN MAWAR BERGERIGI (Leaflets, ~280 partikel)
+        function addRoseLeaf(stemT, sideAngle, tiltDown, leafScale) {
+          const origin = stemCurve.getPoint(stemT);
+          const dir = new THREE.Vector3(Math.cos(sideAngle), -tiltDown, Math.sin(sideAngle)).normalize();
+          const side = new THREE.Vector3().crossVectors(upVec, dir).normalize();
+          const leafUp = new THREE.Vector3().crossVectors(dir, side).normalize();
+
+          // 3 anak daun (1 ujung utama + 2 samping)
+          const leaflets = [
+            { offsetAlong: 0.55 * leafScale, offsetSide: 0, yaw: 0, len: 1.05 * leafScale, wid: 0.42 * leafScale },
+            { offsetAlong: 0.28 * leafScale, offsetSide: 0.18 * leafScale, yaw: 0.82, len: 0.72 * leafScale, wid: 0.3 * leafScale },
+            { offsetAlong: 0.28 * leafScale, offsetSide: -0.18 * leafScale, yaw: -0.82, len: 0.72 * leafScale, wid: 0.3 * leafScale }
+          ];
+
+          // Batang kecil penghubung daun
+          for (let b = 0; b < 8; b++) {
+            const bt = b / 7;
+            const pos = origin.clone().addScaledVector(dir, bt * 0.58 * leafScale);
+            pos.y -= bt * bt * 0.08;
+            const rotMat = new THREE.Matrix4().makeBasis(dir, leafUp, side);
+            const quat = new THREE.Quaternion().setFromRotationMatrix(rotMat);
+            const langIndex = nextLangIndex();
+            particles.push({
+              partType: "leaf",
+              langIndex,
+              targetPos: pos,
+              budPos: pos.clone(),
+              targetQuat: quat,
+              baseScale: 0.105,
+              aspect: atlasData.uvEntries[langIndex].aspect,
+              color: colStemDark.clone().lerp(colStemBright, 0.45),
+              layerOrder: 0.45 + bt * 0.2,
+              phase: rand() * Math.PI * 2,
+              swayAmp: 0.025
+            });
+          }
+
+          for (const lf of leaflets) {
+            const lfOrigin = origin
+              .clone()
+              .addScaledVector(dir, lf.offsetAlong)
+              .addScaledVector(side, lf.offsetSide);
+
+            const lfDir = dir.clone().multiplyScalar(Math.cos(lf.yaw)).add(side.clone().multiplyScalar(Math.sin(lf.yaw))).normalize();
+            const lfSide = new THREE.Vector3().crossVectors(leafUp, lfDir).normalize();
+
+            const rows = 8;
+            for (let iv = 0; iv < rows; iv++) {
+              const v = 0.08 + (iv / (rows - 1)) * 0.88;
+              const widthFactor = Math.sin(Math.pow(v, 0.7) * Math.PI) * lf.wid;
+              const cols = v > 0.78 ? 2 : 5;
+              for (let iu = 0; iu < cols; iu++) {
+                const u = cols === 1 ? 0 : -1 + (iu / (cols - 1)) * 2;
+                const archDrop = Math.pow(v, 1.8) * 0.16;
+                const vFold = Math.abs(u) * 0.045;
+
+                const pos = lfOrigin
+                  .clone()
+                  .addScaledVector(lfDir, v * lf.len)
+                  .addScaledVector(lfSide, u * widthFactor)
+                  .addScaledVector(leafUp, -archDrop + vFold);
+
+                const rotMat = new THREE.Matrix4().makeBasis(lfDir, lfSide, leafUp);
+                const quat = new THREE.Quaternion().setFromRotationMatrix(rotMat);
+
+                tmpColor.copy(colStemDark).lerp(colStemBright, 0.35 + v * 0.45);
+                if (Math.abs(u) > 0.72 || v > 0.82) {
+                  tmpColor.lerp(colLeafTip, 0.35);
+                }
+                const langIndex = nextLangIndex();
+
+                particles.push({
+                  partType: "leaf",
+                  langIndex,
+                  targetPos: pos,
+                  budPos: pos.clone(),
+                  targetQuat: quat,
+                  baseScale: 0.115 * (0.9 + rand() * 0.2),
+                  aspect: atlasData.uvEntries[langIndex].aspect,
+                  color: tmpColor.clone(),
+                  layerOrder: 0.55 + v * 0.35,
+                  phase: rand() * Math.PI * 2,
+                  swayAmp: 0.032
+                });
+              }
+            }
+          }
+        }
+
+        addRoseLeaf(0.38, 0.35, 0.22, 1.05);
+        addRoseLeaf(0.66, Math.PI + 0.55, 0.28, 0.95);
+
+        // Hitung posisi awal tersebar (terbang masuk dari luar layar membentuk mawar)
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const scatterAngle = rand() * Math.PI * 2;
+          const scatterRadius = 8.5 + rand() * 11.0;
+          const scatterY = (rand() - 0.42) * 14.0;
+          p.startPos = new THREE.Vector3(
+            Math.cos(scatterAngle) * scatterRadius,
+            scatterY,
+            Math.sin(scatterAngle) * scatterRadius
+          );
+          p.startQuat = new THREE.Quaternion().setFromEuler(
+            new THREE.Euler(rand() * Math.PI * 2, rand() * Math.PI * 2, rand() * Math.PI * 2)
+          );
+        }
+
+        return particles;
+      }
+
+      const roseParticles = buildRoseParticles(LANGUAGES);
+      const INSTANCE_COUNT = roseParticles.length;
+
+      /* ============================================================================
+       * 7. INSTANCED MESH + CUSTOM SHADER (KONTROL WARNA, HIGHLIGHT & ANTI-MIRROR)
+       * ============================================================================ */
+      const basePlane = new THREE.PlaneGeometry(1, 1);
+      const instancedGeo = new THREE.InstancedBufferGeometry();
+      instancedGeo.index = basePlane.index;
+      instancedGeo.attributes.position = basePlane.attributes.position;
+      instancedGeo.attributes.uv = basePlane.attributes.uv;
+
+      const uvBoundsArr = new Float32Array(INSTANCE_COUNT * 4);
+      const colorArr = new Float32Array(INSTANCE_COUNT * 3);
+      const highlightArr = new Float32Array(INSTANCE_COUNT);
+      const opacityArr = new Float32Array(INSTANCE_COUNT);
+
+      for (let i = 0; i < INSTANCE_COUNT; i++) {
+        const p = roseParticles[i];
+        const uv = atlasData.uvEntries[p.langIndex].uvBounds;
+        uvBoundsArr[i * 4 + 0] = uv.x;
+        uvBoundsArr[i * 4 + 1] = uv.y;
+        uvBoundsArr[i * 4 + 2] = uv.z;
+        uvBoundsArr[i * 4 + 3] = uv.w;
+
+        colorArr[i * 3 + 0] = p.color.r;
+        colorArr[i * 3 + 1] = p.color.g;
+        colorArr[i * 3 + 2] = p.color.b;
+
+        highlightArr[i] = 0;
+        opacityArr[i] = 1;
+      }
+
+      const aHighlightAttr = new THREE.InstancedBufferAttribute(highlightArr, 1);
+      aHighlightAttr.setUsage(THREE.DynamicDrawUsage);
+
+      const aOpacityAttr = new THREE.InstancedBufferAttribute(opacityArr, 1);
+      aOpacityAttr.setUsage(THREE.DynamicDrawUsage);
+
+      instancedGeo.setAttribute("aUvBounds", new THREE.InstancedBufferAttribute(uvBoundsArr, 4));
+      instancedGeo.setAttribute("aColor", new THREE.InstancedBufferAttribute(colorArr, 3));
+      instancedGeo.setAttribute("aHighlight", aHighlightAttr);
+      instancedGeo.setAttribute("aOpacity", aOpacityAttr);
+
+      const roseTextMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          uAtlas: { value: atlasData.texture },
+          uFogColor: { value: scene.fog.color },
+          uFogDensity: { value: scene.fog.density }
+        },
+        vertexShader: /* glsl */ `
+          attribute vec4 aUvBounds;
+          attribute vec3 aColor;
+          attribute float aHighlight;
+          attribute float aOpacity;
+
+          varying vec2 vLocalUv;
+          varying vec4 vUvBounds;
+          varying vec3 vColor;
+          varying float vHighlight;
+          varying float vOpacity;
+          varying float vFogDepth;
+
+          void main() {
+            vLocalUv = uv;
+            vUvBounds = aUvBounds;
+            vColor = aColor;
+            vHighlight = aHighlight;
+            vOpacity = aOpacity;
+
+            vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+            vFogDepth = -mvPosition.z;
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uAtlas;
+          uniform vec3 uFogColor;
+          uniform float uFogDensity;
+
+          varying vec2 vLocalUv;
+          varying vec4 vUvBounds;
+          varying vec3 vColor;
+          varying float vHighlight;
+          varying float vOpacity;
+          varying float vFogDepth;
+
+          void main() {
+            // Pastikan teks terbaca dari kiri ke kanan baik dari sisi depan maupun belakang kelopak
+            vec2 cellUv = gl_FrontFacing ? vLocalUv : vec2(1.0 - vLocalUv.x, vLocalUv.y);
+            vec2 atlasUv = vUvBounds.xy + cellUv * vUvBounds.zw;
+
+            vec4 tex = texture2D(uAtlas, atlasUv);
+            float alpha = tex.a * vOpacity;
+            if (alpha < 0.22) discard;
+
+            // Warna dasar + kilau HDR lembut saat disorot (hover/selected) agar menyala di Bloom
+            vec3 highlightTint = vec3(1.0, 0.88, 0.92);
+            vec3 baseRgb = vColor * tex.rgb;
+            vec3 finalColor = mix(baseRgb * 1.18, highlightTint * 2.15, clamp(vHighlight, 0.0, 1.0));
+
+            // Exponential fog matching scene.fog
+            float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * vFogDepth * vFogDepth);
+            finalColor = mix(finalColor, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+            gl_FragColor = vec4(finalColor, alpha);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }
+        `,
+        side: THREE.DoubleSide,
+        transparent: false,
+        depthWrite: true,
+        depthTest: true
+      });
+
+      const textMesh = new THREE.InstancedMesh(instancedGeo, roseTextMaterial, INSTANCE_COUNT);
+      textMesh.frustumCulled = false; // Penting agar partikel tetap terlihat saat zoom dekat
+      scene.add(textMesh);
+
+      /* ============================================================================
+       * 8. PARTIKEL DEBU CAHAYA / BOKEH MELAYANG DI LATAR BELAKANG
+       * ============================================================================ */
+      function createBokehSystem() {
+        const bokehCanvas = document.createElement("canvas");
+        bokehCanvas.width = 128;
+        bokehCanvas.height = 128;
+        const bCtx = bokehCanvas.getContext("2d");
+        const grad = bCtx.createRadialGradient(64, 64, 2, 64, 64, 62);
+        grad.addColorStop(0.0, "rgba(255, 240, 245, 1.0)");
+        grad.addColorStop(0.32, "rgba(255, 168, 196, 0.65)");
+        grad.addColorStop(0.68, "rgba(225, 45, 95, 0.16)");
+        grad.addColorStop(1.0, "rgba(225, 45, 95, 0.0)");
+        bCtx.fillStyle = grad;
+        bCtx.fillRect(0, 0, 128, 128);
+
+        const bokehTex = new THREE.CanvasTexture(bokehCanvas);
+        bokehTex.colorSpace = THREE.SRGBColorSpace;
+
+        const count = 210;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const sizes = new Float32Array(count);
+        const phases = new Float32Array(count);
+
+        const rand = seededRandom(88421);
+        const palette = [
+          new THREE.Color(0xffb3c6),
+          new THREE.Color(0xfb7185),
+          new THREE.Color(0xfde68a),
+          new THREE.Color(0xe11d48)
+        ];
+
+        for (let i = 0; i < count; i++) {
+          const r = 2.6 + rand() * 11.5;
+          const a = rand() * Math.PI * 2;
+          positions[i * 3 + 0] = Math.cos(a) * r;
+          positions[i * 3 + 1] = (rand() - 0.45) * 11.5;
+          positions[i * 3 + 2] = Math.sin(a) * r;
+
+          const col = palette[Math.floor(rand() * palette.length)];
+          colors[i * 3 + 0] = col.r;
+          colors[i * 3 + 1] = col.g;
+          colors[i * 3 + 2] = col.b;
+
+          sizes[i] = 16 + rand() * 44;
+          phases[i] = rand() * Math.PI * 2;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+        geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+        geo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 },
+            uPixelRatio: { value: renderer.getPixelRatio() },
+            uTexture: { value: bokehTex }
+          },
+          vertexShader: /* glsl */ `
+            attribute vec3 aColor;
+            attribute float aSize;
+            attribute float aPhase;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            varying vec3 vColor;
+            varying float vAlpha;
+
+            void main() {
+              vColor = aColor;
+              vec3 pos = position;
+              pos.y += sin(uTime * 0.35 + aPhase) * 0.35;
+              pos.x += cos(uTime * 0.25 + aPhase * 1.3) * 0.22;
+
+              vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+              gl_PointSize = aSize * uPixelRatio * (5.0 / max(1.0, -mvPos.z));
+              vAlpha = 0.24 + 0.26 * (0.5 + 0.5 * sin(uTime * 0.9 + aPhase));
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform sampler2D uTexture;
+            varying vec3 vColor;
+            varying float vAlpha;
+
+            void main() {
+              vec4 tex = texture2D(uTexture, gl_PointCoord);
+              gl_FragColor = vec4(vColor * tex.rgb, tex.a * vAlpha);
+            }
+          `,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const points = new THREE.Points(geo, mat);
+        scene.add(points);
+        return { points, mat };
+      }
+
+      const bokehSystem = createBokehSystem();
+
+      /* ============================================================================
+       * 9. STATE ANIMASI MEKAR, INTERAKSI RAYCASTER & POPUP SURAT
+       * ============================================================================ */
+      let bloomElapsed = prefersReducedMotion ? 10 : 0;
+      const BLOOM_DURATION = 4.4;
+      let userAutoRotateEnabled = !isSoftwareGl && !prefersReducedMotion;
+      let resumeAutoRotateTimer = null;
+      let isModalOpen = false;
+      let isResettingCamera = false;
+      let hoveredInstanceId = -1;
+      let selectedInstanceId = -1;
+
+      const highlightValues = new Float32Array(INSTANCE_COUNT);
+
+      // Pre-allocated math objects (Zero GC inside render loop)
+      const _pos = new THREE.Vector3();
+      const _budLerp = new THREE.Vector3();
+      const _quat = new THREE.Quaternion();
+      const _scale = new THREE.Vector3();
+      const _mat4 = new THREE.Matrix4();
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      function updateRoseInstances(elapsedTime, delta) {
+        let highlightDirty = false;
+        let opacityDirty = false;
+        const isBlooming = bloomElapsed < BLOOM_DURATION + 0.35;
+
+        for (let i = 0; i < INSTANCE_COUNT; i++) {
+          const p = roseParticles[i];
+
+          // Hitung kemajuan animasi pembuka (terbang menyatu -> kuncup -> mekar utuh)
+          if (isBlooming || bloomElapsed === 0) {
+            const gatherStart = p.layerOrder * 0.65;
+            const gatherT = THREE.MathUtils.clamp((bloomElapsed - gatherStart) / 1.9, 0, 1);
+            const gatherEase = easeOutCubic(gatherT);
+
+            const unfurlStart = 1.45 + (1 - p.layerOrder) * 0.45;
+            const unfurlT = THREE.MathUtils.clamp((bloomElapsed - unfurlStart) / 1.85, 0, 1);
+            const unfurlEase = easeInOutCubic(unfurlT);
+
+            _budLerp.lerpVectors(p.budPos, p.targetPos, unfurlEase);
+            _pos.lerpVectors(p.startPos, _budLerp, gatherEase);
+            _quat.slerpQuaternions(p.startQuat, p.targetQuat, gatherEase);
+
+            opacityArr[i] = THREE.MathUtils.clamp(gatherT * 1.6, 0, 1);
+            opacityDirty = true;
+          } else {
+            _pos.copy(p.targetPos);
+            _quat.copy(p.targetQuat);
+            if (opacityArr[i] !== 1) {
+              opacityArr[i] = 1;
+              opacityDirty = true;
+            }
+          }
+
+          // Gerakan bernapas lembut alami pada kelopak & daun setelah mekar
+          if (!prefersReducedMotion) {
+            const breathe = Math.sin(elapsedTime * 1.15 + p.phase) * p.swayAmp;
+            _pos.y += breathe * 0.65;
+            _pos.x += Math.cos(elapsedTime * 0.85 + p.phase) * p.swayAmp * 0.45;
+          }
+
+          // Smooth highlight & subtle pop saat hover / terpilih
+          const targetHL = i === hoveredInstanceId || i === selectedInstanceId ? 1.0 : 0.0;
+          const prevHL = highlightValues[i];
+          if (Math.abs(prevHL - targetHL) > 0.002) {
+            highlightValues[i] = THREE.MathUtils.damp(prevHL, targetHL, 12, delta);
+            highlightArr[i] = highlightValues[i];
+            highlightDirty = true;
+          } else if (prevHL !== targetHL) {
+            highlightValues[i] = targetHL;
+            highlightArr[i] = targetHL;
+            highlightDirty = true;
+          }
+
+          const hlScaleBoost = 1.0 + highlightValues[i] * 0.16;
+          const s = p.baseScale * hlScaleBoost;
+          _scale.set(s * p.aspect, s, 1);
+
+          _mat4.compose(_pos, _quat, _scale);
+          textMesh.setMatrixAt(i, _mat4);
+        }
+
+        textMesh.instanceMatrix.needsUpdate = true;
+        if (highlightDirty) aHighlightAttr.needsUpdate = true;
+        if (opacityDirty) aOpacityAttr.needsUpdate = true;
+      }
+
+      /* ============================================================================
+       * 10. RAYCASTER HOVER, TOOLTIP, TAP MOBILE & MODAL SURAT
+       * ============================================================================ */
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2(-9, -9);
+
+      const tooltipEl = document.getElementById("hover-tooltip");
+      const tooltipLangEl = document.getElementById("tooltip-lang");
+      const tooltipPhraseEl = document.getElementById("tooltip-phrase");
+
+      const modalEl = document.getElementById("letter-modal");
+      const modalLangMeta = document.getElementById("letter-lang-meta");
+      const modalPhrase = document.getElementById("letter-phrase");
+      const modalTitle = document.getElementById("letter-title");
+      const modalGreeting = document.getElementById("letter-greeting");
+      const modalBody = document.getElementById("letter-body");
+      const modalTranslation = document.getElementById("letter-translation");
+      const modalClosing = document.getElementById("letter-closing");
+
+      let pointerDownX = 0;
+      let pointerDownY = 0;
+      let pointerDownTime = 0;
+      let isPointerDragging = false;
+      let lastHoverCheck = 0;
+
+      function updateNDC(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      function positionTooltip(clientX, clientY) {
+        const pad = 16;
+        const tw = tooltipEl.offsetWidth || 220;
+        const th = tooltipEl.offsetHeight || 54;
+        let tx = clientX + 16;
+        let ty = clientY - th - 12;
+
+        if (tx + tw + pad > window.innerWidth) {
+          tx = clientX - tw - 16;
+        }
+        if (ty < pad) {
+          ty = clientY + 20;
+        }
+        tooltipEl.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+      }
+
+      function clearHover() {
+        hoveredInstanceId = -1;
+        tooltipEl.classList.remove("is-visible");
+        renderer.domElement.style.cursor = isPointerDragging ? "grabbing" : "grab";
+      }
+
+      function pickInstance(clientX, clientY) {
+        updateNDC(clientX, clientY);
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObject(textMesh, false);
+        if (hits.length > 0 && hits[0].instanceId !== undefined) {
+          return hits[0].instanceId;
+        }
+        return -1;
+      }
+
+      function openLetterModal(instanceId) {
+        const particle = roseParticles[instanceId];
+        if (!particle) return;
+
+        selectedInstanceId = instanceId;
+        const lang = LANGUAGES[particle.langIndex];
+        const custom = CUSTOM_LETTERS[lang.id];
+
+        modalLangMeta.textContent = `${lang.name} · ${lang.native}`;
+        modalPhrase.textContent = lang.phrase;
+
+        modalBody.innerHTML = "";
+        modalTranslation.hidden = true;
+        modalTranslation.innerHTML = "";
+
+        if (custom) {
+          modalTitle.textContent = custom.title;
+          modalGreeting.textContent = custom.greeting;
+          for (const para of custom.paragraphs) {
+            const pEl = document.createElement("p");
+            pEl.textContent = para;
+            modalBody.appendChild(pEl);
+          }
+          if (custom.translation) {
+            modalTranslation.hidden = false;
+            modalTranslation.textContent = custom.translation;
+          }
+          modalClosing.textContent = custom.closing;
+        } else {
+          modalTitle.textContent = `Pesan Hangat dalam Bahasa ${lang.name}`;
+          modalGreeting.textContent = `${lang.phrase}!`;
+
+          const pNative = document.createElement("p");
+          pNative.textContent = `"${lang.wish}"`;
+          modalBody.appendChild(pNative);
+
+          const pPoetic = document.createElement("p");
+          pPoetic.textContent =
+            "Di kelopak mawar ini, ucapan selamat ulang tahun menyapa dalam bahasa yang berbeda, namun membawa satu doa yang sama: agar hidupmu selalu dikelilingi kebahagiaan, kesehatan, dan cinta yang tulus.";
+          modalBody.appendChild(pPoetic);
+
+          modalTranslation.hidden = false;
+          const strong = document.createElement("strong");
+          strong.textContent = "Arti Ucapan: ";
+          modalTranslation.appendChild(strong);
+          modalTranslation.appendChild(document.createTextNode(lang.meaning));
+
+          modalClosing.textContent = "Selamat merayakan hari kelahiranmu yang indah.";
+        }
+
+        isModalOpen = true;
+        controls.autoRotate = false;
+        clearHover();
+        modalEl.classList.add("is-open");
+      }
+
+      function closeLetterModal() {
+        isModalOpen = false;
+        selectedInstanceId = -1;
+        modalEl.classList.remove("is-open");
+        if (userAutoRotateEnabled) {
+          controls.autoRotate = true;
+        }
+      }
+
+      // Pause auto-rotate otomatis saat pengguna berinteraksi dengan OrbitControls
+      controls.addEventListener("start", () => {
+        isResettingCamera = false;
+        controls.autoRotate = false;
+        if (resumeAutoRotateTimer) {
+          clearTimeout(resumeAutoRotateTimer);
+          resumeAutoRotateTimer = null;
+        }
+      });
+
+      controls.addEventListener("end", () => {
+        if (userAutoRotateEnabled && !isModalOpen) {
+          if (resumeAutoRotateTimer) clearTimeout(resumeAutoRotateTimer);
+          resumeAutoRotateTimer = setTimeout(() => {
+            if (userAutoRotateEnabled && !isModalOpen) {
+              controls.autoRotate = true;
+            }
+          }, 2600);
+        }
+      });
+
+      const canvasEl = renderer.domElement;
+      canvasEl.style.cursor = "grab";
+
+      canvasEl.addEventListener("pointerdown", (e) => {
+        if (isModalOpen) return;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+        pointerDownTime = performance.now();
+        isPointerDragging = false;
+      });
+
+      canvasEl.addEventListener("pointermove", (e) => {
+        if (isModalOpen) return;
+
+        // Jika tombol ditekan dan bergeser > 5px, tandai sebagai drag agar tooltip tidak mengganggu
+        if (e.buttons > 0) {
+          const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+          if (dist > 5) {
+            isPointerDragging = true;
+            clearHover();
+            return;
+          }
+        }
+
+        // Abaikan hover pada sentuhan murni (mobile tap)
+        if (e.pointerType === "touch") return;
+
+        const now = performance.now();
+        if (now - lastHoverCheck < 28) {
+          if (hoveredInstanceId !== -1) positionTooltip(e.clientX, e.clientY);
+          return;
+        }
+        lastHoverCheck = now;
+
+        const hitId = pickInstance(e.clientX, e.clientY);
+        if (hitId !== -1) {
+          hoveredInstanceId = hitId;
+          const lang = LANGUAGES[roseParticles[hitId].langIndex];
+          tooltipLangEl.textContent = lang.name;
+          tooltipPhraseEl.textContent = lang.phrase;
+          tooltipEl.classList.add("is-visible");
+          positionTooltip(e.clientX, e.clientY);
+          canvasEl.style.cursor = "pointer";
+        } else {
+          clearHover();
+        }
+      });
+
+      canvasEl.addEventListener("pointerleave", () => {
+        clearHover();
+      });
+
+      canvasEl.addEventListener("pointerup", (e) => {
+        if (isModalOpen) return;
+        const moveDist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+        const elapsedTap = performance.now() - pointerDownTime;
+
+        if (moveDist < 8 && elapsedTap < 420) {
+          const hitId = pickInstance(e.clientX, e.clientY);
+          if (hitId !== -1) {
+            openLetterModal(hitId);
+          }
+        }
+        isPointerDragging = false;
+      });
+
+      /* ============================================================================
+       * 11. KONTROL UI MINIMALIS (REPLAY, RESET KAMERA, AUTO-ROTATE, COLLAPSE)
+       * ============================================================================ */
+      const btnReplay = document.getElementById("btn-replay");
+      const btnResetCam = document.getElementById("btn-reset-cam");
+      const btnAutoRotate = document.getElementById("btn-autorotate");
+      const autoRotateLabel = document.getElementById("autorotate-label");
+      const btnCloseModal = document.getElementById("btn-close-modal");
+      const btnModalDone = document.getElementById("btn-modal-done");
+      const hudDockWrapper = document.getElementById("hud-dock-wrapper");
+      const btnToggleDock = document.getElementById("btn-toggle-dock");
+      const dockCollapseLabel = document.getElementById("dock-collapse-label");
+
+      btnReplay.addEventListener("click", () => {
+        bloomElapsed = 0;
+        isResettingCamera = true;
+      });
+
+      btnResetCam.addEventListener("click", () => {
+        isResettingCamera = true;
+      });
+
+      btnAutoRotate.addEventListener("click", () => {
+        userAutoRotateEnabled = !userAutoRotateEnabled;
+        btnAutoRotate.setAttribute("aria-pressed", String(userAutoRotateEnabled));
+        autoRotateLabel.textContent = userAutoRotateEnabled ? "Auto-Putar" : "Putar Manual";
+        controls.autoRotate = userAutoRotateEnabled && !isModalOpen && !isSoftwareGl;
+      });
+
+      btnToggleDock.addEventListener("click", () => {
+        const collapsed = hudDockWrapper.classList.toggle("is-collapsed");
+        btnToggleDock.setAttribute("aria-expanded", String(!collapsed));
+        dockCollapseLabel.textContent = collapsed ? "Tampilkan Kontrol" : "Sembunyikan Kontrol";
+      });
+
+      btnCloseModal.addEventListener("click", closeLetterModal);
+      btnModalDone.addEventListener("click", closeLetterModal);
+
+      modalEl.addEventListener("click", (e) => {
+        if (e.target === modalEl) {
+          closeLetterModal();
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isModalOpen) {
+          closeLetterModal();
+        }
+      });
+
+      /* ============================================================================
+       * 12. RESIZE & ANIMATION LOOP (RAMAH SOFTWARE WEBGL & 60 FPS GPU)
+       * ============================================================================ */
+      window.addEventListener("resize", () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        const pr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2);
+        renderer.setPixelRatio(pr);
+        bokehSystem.mat.uniforms.uPixelRatio.value = pr;
+
+        if (composer) {
+          composer.setPixelRatio(pr);
+          composer.setSize(w, h);
+        }
+        if (bloomPass) {
+          bloomPass.resolution.set(w, h);
+        }
+      });
+
+      // Set posisi frame pertama sebelum layar loading memudar
+      updateRoseInstances(0, 0.016);
+      textMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.1, 0), 6.5);
+      if (!isSoftwareGl) {
+        renderer.compile(scene, camera);
+      }
+
+      let frameId = 0;
+      let lastTime = performance.now();
+
+      function afterDraw(cb) {
+        const gl = renderer.getContext();
+        if (gl && typeof gl.fenceSync === "function") {
+          const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+          gl.flush();
+          const poll = () => {
+            const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+            if (state === gl.UNSIGNALED) {
+              frameId = window.setTimeout(poll, 5);
+            } else {
+              if (sync) gl.deleteSync(sync);
+              frameId = window.setTimeout(cb, 80);
+            }
+          };
+          frameId = window.setTimeout(poll, 5);
+        } else {
+          frameId = window.setTimeout(cb, 80);
+        }
+      }
+
+      function tick() {
+        const now = performance.now();
+        const delta = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        const elapsed = now * 0.001;
+
+        if (bloomElapsed < BLOOM_DURATION + 0.5) {
+          bloomElapsed += delta;
+        }
+
+        // Smooth camera reset damping
+        if (isResettingCamera) {
+          camera.position.x = THREE.MathUtils.damp(camera.position.x, INITIAL_CAM_POS.x, 5.5, delta);
+          camera.position.y = THREE.MathUtils.damp(camera.position.y, INITIAL_CAM_POS.y, 5.5, delta);
+          camera.position.z = THREE.MathUtils.damp(camera.position.z, INITIAL_CAM_POS.z, 5.5, delta);
+          controls.target.x = THREE.MathUtils.damp(controls.target.x, INITIAL_TARGET.x, 5.5, delta);
+          controls.target.y = THREE.MathUtils.damp(controls.target.y, INITIAL_TARGET.y, 5.5, delta);
+          controls.target.z = THREE.MathUtils.damp(controls.target.z, INITIAL_TARGET.z, 5.5, delta);
+
+          if (
+            camera.position.distanceTo(INITIAL_CAM_POS) < 0.02 &&
+            controls.target.distanceTo(INITIAL_TARGET) < 0.02
+          ) {
+            camera.position.copy(INITIAL_CAM_POS);
+            controls.target.copy(INITIAL_TARGET);
+            isResettingCamera = false;
+          }
+        }
+
+        updateRoseInstances(elapsed, delta);
+        bokehSystem.mat.uniforms.uTime.value = elapsed;
+        controls.update();
+
+        if (composer && !isSoftwareGl) {
+          composer.render();
+        } else {
+          renderer.render(scene, camera);
+        }
+
+        if (isSoftwareGl) {
+          afterDraw(tick);
+        } else {
+          frameId = requestAnimationFrame(tick);
+        }
+      }
+
+      // Hilangkan loading screen & mulai animasi mekar
+      requestAnimationFrame(() => {
+        loadingScreen.classList.add("is-hidden");
+        tick();
+      });
+    </script>
+  </body>
+</html>
