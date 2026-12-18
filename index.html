@@ -733,6 +733,34 @@
   backdrop-filter: blur(8px);
   font-size: 13px;
 }
+/* ===== ANIMASI SCRAPBOOK ===== */
+.scrapbook-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  animation: sbFloat 5s ease-in-out infinite;
+}
+
+@keyframes sbFloat {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50%      { transform: rotate(-0.4deg) translateY(-8px); }
+}
+
+.scrapbook-card.turning-next {
+  animation: none;
+  opacity: 0;
+  transform: translateX(-36px) rotate(-6deg) scale(0.96);
+}
+
+.scrapbook-card.turning-prev {
+  animation: none;
+  opacity: 0;
+  transform: translateX(36px) rotate(4deg) scale(0.96);
+}
+
+.scrapbook-card.entering {
+  animation: none;
+  opacity: 1;
+  transform: translateX(0) rotate(-1.2deg) scale(1);
+}
     </style>
   </head>
 
@@ -2339,6 +2367,9 @@
   const sbPrev = document.getElementById('sb-prev');
   const sbNext = document.getElementById('sb-next');
 
+  const sbCard = document.querySelector('.scrapbook-card');
+  let isTurning = false;
+
   function renderPage() {
     const p = SCRAPBOOK_PAGES[currentPage];
     sbPage.textContent = `Halaman ${currentPage + 1} / ${SCRAPBOOK_PAGES.length}`;
@@ -2350,12 +2381,26 @@
   }
   renderPage();
 
-  sbPrev.addEventListener('click', () => {
-    if (currentPage > 0) {
-      currentPage--;
+  function turnPage(direction) {
+    if (isTurning) return;
+    isTurning = true;
+
+    const animClass = direction === 'next' ? 'turning-next' : 'turning-prev';
+    sbCard.classList.add(animClass);
+
+    setTimeout(() => {
+      currentPage += direction === 'next' ? 1 : -1;
       renderPage();
-    }
-  });
+      sbCard.classList.remove(animClass);
+      sbCard.classList.add('entering');
+
+      setTimeout(() => {
+        sbCard.classList.remove('entering');
+        isTurning = false;
+      }, 320);
+    }, 240);
+  }
+
 
   sbNext.addEventListener('click', () => {
     if (currentPage < SCRAPBOOK_PAGES.length - 1) {
