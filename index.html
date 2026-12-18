@@ -579,10 +579,189 @@
           transition-duration: 0.01ms !important;
         }
       }
+      /* ===== LAYER SCRAPBOOK ===== */
+#scrapbook-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at top, #23181b 0%, #0d080a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#scrapbook-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scrapbook-card {
+  width: min(92vw, 420px);
+  background: #f6efe4;
+  color: #2b211c;
+  padding: 28px 24px 22px;
+  border-radius: 6px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+  transform: rotate(-1.2deg);
+  position: relative;
+  font-family: Georgia, serif;
+}
+.scrapbook-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(2deg);
+  width: 96px;
+  height: 24px;
+  background: rgba(235, 210, 175, 0.72);
+  border-radius: 2px;
+}
+.scrapbook-page-tag {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a6d5c;
+  margin-bottom: 12px;
+  font-family: system-ui, sans-serif;
+}
+.scrapbook-title {
+  font-size: 24px;
+  margin: 0 0 12px;
+  color: #4f1d28;
+}
+.scrapbook-text {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0 0 20px;
+}
+.scrapbook-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: system-ui, sans-serif;
+}
+.scrapbook-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  background: #4f1d28;
+  color: #fff;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.scrapbook-btn.secondary {
+  background: #dfd2c0;
+  color: #3a2a24;
+}
+.scrapbook-btn:hover { transform: translateY(-1px); }
+
+/* ===== LAYER INTRO KEMBANG API + TYPEWRITER ===== */
+#fireworks-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #070205;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+#fireworks-intro.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#fireworks-intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#typewriter-box {
+  position: relative;
+  z-index: 2;
+  transition: opacity 0.8s ease;
+}
+#typewriter-box.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#typewriter-text {
+  font-family: "Courier New", monospace;
+  font-size: clamp(24px, 5vw, 48px);
+  color: #ffeaa7;
+  text-shadow: 0 0 18px rgba(255, 200, 100, 0.75);
+  border-right: 3px solid #ffeaa7;
+  padding-right: 6px;
+  white-space: nowrap;
+  display: inline-block;
+}
+#to-rose-hint {
+  position: absolute;
+  bottom: 36px;
+  z-index: 3;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: system-ui, sans-serif;
+  color: rgba(255, 238, 220, 0.85);
+  font-size: 13px;
+}
+#to-rose-hint.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+#btn-open-rose {
+  background: rgba(255, 92, 122, 0.18);
+  border: 1px solid rgba(255, 140, 160, 0.5);
+  color: #ffeef2;
+  padding: 10px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+}
     </style>
   </head>
 
   <body>
+    <!-- HALAMAN 1: SCRAPBOOK -->
+<div id="scrapbook-screen">
+  <div class="scrapbook-card">
+    <div class="scrapbook-tape"></div>
+    <div class="scrapbook-page-tag" id="sb-page">Halaman 1 / 3</div>
+    <h2 class="scrapbook-title" id="sb-title">Hai, Pia!</h2>
+    <p class="scrapbook-text" id="sb-text"></p>
+    <div class="scrapbook-nav">
+      <button class="scrapbook-btn secondary" id="sb-prev" type="button">← Kembali</button>
+      <button class="scrapbook-btn" id="sb-next" type="button">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN 2: KEMBANG API + TYPEWRITER 4 DETIK -->
+<div id="fireworks-intro" class="hidden">
+  <canvas id="fireworks-intro-canvas"></canvas>
+  <div id="typewriter-box">
+    <span id="typewriter-text"></span>
+  </div>
+  <div id="to-rose-hint">
+    <span>Geser ke atas atau klik tombol di bawah</span>
+    <button id="btn-open-rose" type="button">Lihat Mawar 🌹</button>
+  </div>
+</div>
     <!-- 3D Viewport Container -->
     <div id="canvas-container" aria-label="Bunga mawar 3D interaktif ucapan selamat ulang tahun"></div>
 
@@ -2134,5 +2313,203 @@
         tick();
       });
     </script>
+    <script>
+(() => {
+  // ===== 1. DATA SCRAPBOOK (Bebas Kamu Edit) =====
+  const SCRAPBOOK_PAGES = [
+    {
+      title: "Hai, Pia!",
+      text: "Sebelum masuk ke hadiah utamanya, aku cuma mau nyiapin beberapa lembar catatan kecil buat kamu di hari spesialmu ini."
+    },
+    {
+      title: "Terima Kasih",
+      text: "Terima kasih sudah selalu jadi versi terbaik dirimu tahun ini. Semoga semua hal baik, tawa, dan mimpi besarmu selalu punya jalan untuk terwujud."
+    },
+    {
+      title: "Satu Kejutan Lagi...",
+      text: "Sekarang tarik napas sebentar, pencet tombol di bawah, dan nikmati langit kecil yang aku buat khusus buat kamu."
+    }
+  ];
+
+  let currentPage = 0;
+  const sbScreen = document.getElementById('scrapbook-screen');
+  const sbPage = document.getElementById('sb-page');
+  const sbTitle = document.getElementById('sb-title');
+  const sbText = document.getElementById('sb-text');
+  const sbPrev = document.getElementById('sb-prev');
+  const sbNext = document.getElementById('sb-next');
+
+  function renderPage() {
+    const p = SCRAPBOOK_PAGES[currentPage];
+    sbPage.textContent = `Halaman ${currentPage + 1} / ${SCRAPBOOK_PAGES.length}`;
+    sbTitle.textContent = p.title;
+    sbText.textContent = p.text;
+    sbPrev.style.visibility = currentPage === 0 ? 'hidden' : 'visible';
+    sbNext.textContent =
+      currentPage === SCRAPBOOK_PAGES.length - 1 ? 'Buka Kejutan 🎆' : 'Lanjut →';
+  }
+  renderPage();
+
+  sbPrev.addEventListener('click', () => {
+    if (currentPage > 0) {
+      currentPage--;
+      renderPage();
+    }
+  });
+
+  sbNext.addEventListener('click', () => {
+    if (currentPage < SCRAPBOOK_PAGES.length - 1) {
+      currentPage++;
+      renderPage();
+    } else {
+      sbScreen.classList.add('hidden');
+      startFireworksIntro();
+    }
+  });
+
+  // ===== 2. KEMBANG API ASCII + TYPEWRITER 4 DETIK =====
+  const fwIntro = document.getElementById('fireworks-intro');
+  const fwCanvas = document.getElementById('fireworks-intro-canvas');
+  const fwCtx = fwCanvas.getContext('2d');
+  const twBox = document.getElementById('typewriter-box');
+  const twText = document.getElementById('typewriter-text');
+  const hint = document.getElementById('to-rose-hint');
+  const btnOpenRose = document.getElementById('btn-open-rose');
+
+  let fwActive = false;
+  let w = 0, h = 0;
+  const rockets = [];
+  const sparks = [];
+  const CHARS = ['*', '+', ':', '.', '!'];
+  const PALETTES = [
+    ['#ffd97d', '#ffb347', '#fff3c4'],
+    ['#ff6b81', '#ffd97d', '#ffffff'],
+    ['#74b9ff', '#ffeaa7', '#ffffff']
+  ];
+
+  function resizeFw() {
+    w = fwCanvas.width = window.innerWidth;
+    h = fwCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeFw);
+  resizeFw();
+
+  function launch() {
+    rockets.push({
+      x: w * (0.15 + Math.random() * 0.7),
+      y: h + 10,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: -(7 + Math.random() * 2.4),
+      targetY: h * (0.16 + Math.random() * 0.3),
+      palette: PALETTES[Math.floor(Math.random() * PALETTES.length)]
+    });
+  }
+
+  function burst(x, y, palette) {
+    for (let i = 0; i < 64; i++) {
+      const a = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.12;
+      const spd = 2 + Math.random() * 3.4;
+      sparks.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 1,
+        decay: 0.013 + Math.random() * 0.01,
+        char: CHARS[Math.floor(Math.random() * CHARS.length)],
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+  }
+
+  function loopFw() {
+    if (!fwActive) return;
+    fwCtx.fillStyle = 'rgba(7, 2, 5, 0.2)';
+    fwCtx.fillRect(0, 0, w, h);
+    fwCtx.textAlign = 'center';
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.x += r.vx; r.y += r.vy; r.vy += 0.03;
+      fwCtx.fillStyle = '#ffeaa7';
+      fwCtx.font = '13px monospace';
+      fwCtx.fillText('|', r.x, r.y);
+      if (r.y <= r.targetY || r.vy >= -0.4) {
+        burst(r.x, r.y, r.palette);
+        rockets.splice(i, 1);
+      }
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx; s.y += s.vy;
+      s.vx *= 0.975; s.vy = s.vy * 0.975 + 0.045;
+      s.life -= s.decay;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      fwCtx.globalAlpha = s.life;
+      fwCtx.fillStyle = s.color;
+      fwCtx.font = '12px monospace';
+      fwCtx.fillText(s.char, s.x, s.y);
+    }
+    fwCtx.globalAlpha = 1;
+    requestAnimationFrame(loopFw);
+  }
+
+  let fwTimer = null;
+  function startFireworksIntro() {
+    fwIntro.classList.remove('hidden');
+    fwActive = true;
+    launch();
+    setTimeout(launch, 450);
+    fwTimer = setInterval(() => { if (fwActive) launch(); }, 1600);
+    loopFw();
+
+    // Efek Typewriter "Happy Birthday"
+    const message = "Happy Birthday, Pia.";
+    let idx = 0;
+    twText.textContent = "";
+    const typeInterval = setInterval(() => {
+      twText.textContent += message[idx++];
+      if (idx >= message.length) clearInterval(typeInterval);
+    }, 95);
+
+    // Setelah 4 detik, teks memudar & muncul ajakan geser ke mawar
+    setTimeout(() => {
+      twBox.classList.add('fade-out');
+      hint.classList.add('visible');
+    }, 4000);
+  }
+
+  // ===== 3. PINDAH KE MAWAR 3D (Klik atau Geser/Scroll) =====
+  let transitionDone = false;
+  function openRose() {
+    if (!fwActive || transitionDone) return;
+    transitionDone = true;
+    fwActive = false;
+    clearInterval(fwTimer);
+    fwIntro.classList.add('hidden');
+  }
+
+  btnOpenRose.addEventListener('click', openRose);
+
+  // Deteksi scroll mouse ke bawah/atas
+  fwIntro.addEventListener('wheel', (e) => {
+    if (hint.classList.contains('visible') && Math.abs(e.deltaY) > 25) {
+      openRose();
+    }
+  }, { passive: true });
+
+  // Deteksi swipe di HP
+  let touchStartY = 0;
+  fwIntro.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  fwIntro.addEventListener('touchend', (e) => {
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    if (hint.classList.contains('visible') && Math.abs(dy) > 40) {
+      openRose();
+    }
+  }, { passive: true });
+})();
+</script>
   </body>
 </html>
